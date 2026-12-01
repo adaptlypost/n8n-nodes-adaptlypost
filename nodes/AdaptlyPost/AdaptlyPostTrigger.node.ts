@@ -41,6 +41,12 @@ const EVENTS = [
 		value: 'review.created',
 		description: 'A new Google Business Profile review. Carries review.',
 	},
+	{
+		name: 'Post Due for Manual Publishing',
+		value: 'post.manual_due',
+		description:
+			'A post has channels to publish by hand and its scheduled time came. Carries post with its text and media URLs; those channels have status AWAITING_MANUAL.',
+	},
 	{ name: 'Post Failed', value: 'post.failed' },
 	{ name: 'Post Partially Failed', value: 'post.partially_failed' },
 	{ name: 'Post Published', value: 'post.published' },
@@ -83,7 +89,7 @@ export class AdaptlyPostTrigger implements INodeType {
 		version: 1,
 		subtitle: '={{$parameter["events"].join(", ")}}',
 		description:
-			'Starts the workflow when AdaptlyPost publishes, schedules or fails a post, or when a comment, mention, message or review reaches the inbox',
+			'Starts the workflow when AdaptlyPost publishes, schedules or fails a post, when a post is due for manual publishing, or when a comment, mention, message or review reaches the inbox',
 		defaults: {
 			name: 'AdaptlyPost Trigger',
 		},

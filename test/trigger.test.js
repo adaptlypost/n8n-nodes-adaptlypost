@@ -32,7 +32,7 @@ function createHookContext({ events, webhooks = [], staticData = {} }) {
 const hooks = new AdaptlyPostTrigger().webhookMethods.default;
 
 describe('AdaptlyPost Trigger', () => {
-	it('offers the inbox events', () => {
+	it('offers the opt-in events', () => {
 		const events = new AdaptlyPostTrigger().description.properties
 			.find((property) => property.name === 'events')
 			.options.map((option) => option.value);
@@ -41,6 +41,7 @@ describe('AdaptlyPost Trigger', () => {
 			'comment.replied',
 			'mention.created',
 			'message.received',
+			'post.manual_due',
 			'review.created',
 		]) {
 			assert.ok(events.includes(event), event);

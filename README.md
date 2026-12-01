@@ -123,6 +123,7 @@ Registers a webhook with AdaptlyPost and fires on the events you pick:
 - Post Partially Failed
 - Post Failed
 - Post Scheduled
+- Post Due for Manual Publishing (`post.manual_due`): a post's channels published by hand are due. The output carries `post` with its text and media URLs, and those channels have `status: "AWAITING_MANUAL"` with their own `mediaUrls` and `accountName`. Use it to forward the post to a channel AdaptlyPost can't publish to, such as WhatsApp, Telegram groups, Slack or email.
 - Account Disconnected
 - Image Completed and Image Failed
 - New Comment (`comment.created`): someone commented on a post of a connected account. The output carries `comment`.

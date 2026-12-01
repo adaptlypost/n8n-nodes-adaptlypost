@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.31.0
+
+- AdaptlyPost Trigger takes Post Due for Manual Publishing (`post.manual_due`). It fires when the reminder for a post with channels published by hand goes out at the post's scheduled time, and those channels move to `AWAITING_MANUAL` at the same moment. The output carries `post` in the same shape as Post Published, with its `text`, `title` and `mediaUrls`; the channels to publish by hand have `status: "AWAITING_MANUAL"` and carry their own `mediaUrls` and `accountName`. Use it to forward the post to a channel AdaptlyPost can't publish to, such as WhatsApp, Telegram groups, Slack or email. The event is opt-in: the webhook gets it only when the trigger lists it, and triggers that don't pick it see no change. A retried delivery carries the same `id`.
+
 ## 0.30.0
 
 - Additional Fields take Pinterest Board Section ID and Pinterest Board Section Name, sent as `pinterestConfigs[].boardSectionId` and `boardSectionName` for the accounts that own the chosen board, to pin into a section instead of the board itself. A section needs Pinterest Board or Pinterest Board Name, and the node refuses both section fields together. A section name matches exactly first, then ignoring case, and a name that matches no section or several fails the item with a 400. The platform entry reads `pinterestBoardSectionId`.

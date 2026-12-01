@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_b82ac8e31dfab5::t_58e0f31d2abd91 3-6
+package-lock.json
+  s_b82ac8e31dfab5::t_6d2150ef2629b1 3,9
+package.json
+  s_b82ac8e31dfab5::t_e037958d5ae0f9 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b5d5b0c40c506f359644e7c2eab40ec21c11d7d9",
+  "prompts": {},
+  "sessions": {
+    "s_b82ac8e31dfab5": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "36793720-2e3f-424b-8b85-cd3d39350824",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

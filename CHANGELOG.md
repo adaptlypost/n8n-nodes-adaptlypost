@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.32.0
+
+- Additional Fields take Threads Topic, sent as `threadsConfigs[].topicTag` for every selected Threads account. Threads gets it as `topic_tag`, so the topic shows on the post without a hashtag in the text. It takes 1 to 50 characters with no periods or ampersands, one topic per post, and thread replies don't carry it. The platform entry reads `threadsTopicTag`.
+- New Label resource with a Create operation, sent as POST /labels. It takes a name of 1 to 40 characters and a `#RRGGBB` color and outputs the label's `id`, `name` and `color`, ready for Labels on Create and Validate. Contributor keys can create labels. A name the workspace already has fails the item with a 409, and a workspace holds up to 100 labels.
+
 ## 0.31.0
 
 - AdaptlyPost Trigger takes Post Due for Manual Publishing (`post.manual_due`). It fires when the reminder for a post with channels published by hand goes out at the post's scheduled time, and those channels move to `AWAITING_MANUAL` at the same moment. The output carries `post` in the same shape as Post Published, with its `text`, `title` and `mediaUrls`; the channels to publish by hand have `status: "AWAITING_MANUAL"` and carry their own `mediaUrls` and `accountName`. Use it to forward the post to a channel AdaptlyPost can't publish to, such as WhatsApp, Telegram groups, Slack or email. The event is opt-in: the webhook gets it only when the trigger lists it, and triggers that don't pick it see no change. A retried delivery carries the same `id`.

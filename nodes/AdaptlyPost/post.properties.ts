@@ -651,7 +651,7 @@ export const postProperties: INodeProperties[] = [
 				default: [],
 				typeOptions: { loadOptionsMethod: 'getLabels' },
 				description:
-					'Labels to put on the post, for example one label per brand, up to 10. Labels stay inside AdaptlyPost and are never sent to a platform. They are created in the AdaptlyPost app, and GET /labels lists their IDs. An ID that is not a label of the workspace fails the item with a 400. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					'Labels to put on the post, for example one label per brand, up to 10. Labels stay inside AdaptlyPost and are never sent to a platform. Create one with Label > Create or in the AdaptlyPost app, and GET /labels lists their IDs. An ID that is not a label of the workspace fails the item with a 400. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 			{
 				displayName: 'LinkedIn Document Title',
@@ -944,6 +944,15 @@ export const postProperties: INodeProperties[] = [
 				default: false,
 				description:
 					'Whether to disclose AI-generated content. Threads shows its "AI info" label on the post. Works on text, image, video and carousel posts; on a carousel the label covers the whole post. Thread replies do not carry it. Applied to every selected Threads account.',
+			},
+			{
+				displayName: 'Threads Topic',
+				name: 'threadsTopicTag',
+				type: 'string',
+				default: '',
+				placeholder: 'Product launches',
+				description:
+					"Topic of the Threads post, sent to Threads as topic_tag. Unlike a hashtag in the text, the word stays out of the post text. 1-50 characters, no periods (.) or ampersands (&). One topic per post; thread replies don't carry it. Applied to every selected Threads account.",
 			},
 			{
 				displayName: 'TikTok AI Generated',

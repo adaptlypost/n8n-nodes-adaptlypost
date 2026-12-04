@@ -12,9 +12,9 @@ const LABELS = [
 	{ id: 'label-shop', name: 'Acme Shop', color: '#10B981' },
 ];
 
-function createContext({ operation = 'create', additionalFields = {} } = {}) {
+function createContext({ resource = 'post', operation = 'create', additionalFields = {}, ...rest } = {}) {
 	const parameters = {
-		resource: 'post',
+		resource,
 		operation,
 		accountIds: ['x-1'],
 		contentType: 'TEXT',
@@ -22,6 +22,7 @@ function createContext({ operation = 'create', additionalFields = {} } = {}) {
 		mediaUrls: '',
 		additionalFields,
 		recurrence: {},
+		...rest,
 	};
 	const calls = [];
 	return {
@@ -47,6 +48,7 @@ function createContext({ operation = 'create', additionalFields = {} } = {}) {
 				if (request === 'GET /social-accounts') return { accounts: ACCOUNTS };
 				if (request === 'GET /labels') return { labels: LABELS };
 				if (request === 'POST /social-posts/validate') return { valid: true, accounts: [], issues: [] };
+				if (request === 'POST /labels') return { id: 'label-new', name: options.body.name, color: '#F59E0B' };
 				return { postId: 'post-1', isScheduled: false };
 			},
 		},
@@ -99,5 +101,20 @@ describe('Post > Create labels', () => {
 
 			assert.ok(!('labelIds' in context.bodyOf('POST /social-posts')));
 		}
+	});
+});
+
+describe('Label > Create', () => {
+	it('creates the label from its name and color and outputs it', async () => {
+		const context = createContext({
+			resource: 'label',
+			labelName: 'Acme Blog',
+			labelColor: '#f59e0b',
+		});
+
+		const [[item]] = await execute(context);
+
+		assert.deepEqual(context.bodyOf('POST /labels'), { name: 'Acme Blog', color: '#f59e0b' });
+		assert.deepEqual(item.json, { id: 'label-new', name: 'Acme Blog', color: '#F59E0B' });
 	});
 });

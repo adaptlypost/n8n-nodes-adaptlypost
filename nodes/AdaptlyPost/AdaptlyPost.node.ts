@@ -25,6 +25,7 @@ import {
 import { inboxProperties } from './inbox.properties';
 import { runInbox } from './inbox';
 import { getLabels } from './labels';
+import { labelProperties } from './labels.properties';
 import { uploadMediaFromUrl, uploadReplyImageFromUrl } from './media';
 import { postProperties } from './post.properties';
 import { DEFAULT_WAIT_TIMEOUT_SECONDS, PostResultError, waitForPostResults } from './postResults';
@@ -74,6 +75,7 @@ export class AdaptlyPost implements INodeType {
 					{ name: 'Account', value: 'account' },
 					{ name: 'Analytics', value: 'analytics' },
 					{ name: 'Inbox', value: 'inbox' },
+					{ name: 'Label', value: 'label' },
 					{ name: 'Post', value: 'post' },
 					{ name: 'Recurring Post', value: 'recurringPost' },
 				],
@@ -207,6 +209,7 @@ export class AdaptlyPost implements INodeType {
 			...postProperties,
 			...analyticsProperties,
 			...inboxProperties,
+			...labelProperties,
 			...recurringPostProperties,
 		],
 	};
@@ -363,6 +366,13 @@ async function runOperation(
 
 	if (resource === 'inbox') {
 		return runInbox.call(this, operation, i);
+	}
+
+	if (resource === 'label') {
+		return adaptlyPostApiRequest.call(this, 'POST', '/labels', {
+			name: this.getNodeParameter('labelName', i),
+			color: this.getNodeParameter('labelColor', i),
+		});
 	}
 
 	if (resource === 'recurringPost') {
@@ -1078,10 +1088,15 @@ async function buildPostBody(
 			aiGenerated: options.twitterAiGenerated === true ? true : undefined,
 		}));
 	}
-	if (targets.platforms.includes('THREADS') && options.threadsAiGenerated === true) {
+	const threadsTopicTag = String(options.threadsTopicTag ?? '').trim();
+	if (
+		targets.platforms.includes('THREADS') &&
+		(options.threadsAiGenerated === true || threadsTopicTag)
+	) {
 		body.threadsConfigs = ids('THREADS').map((connectionId) => ({
 			connectionId,
-			aiGenerated: true,
+			...(options.threadsAiGenerated === true && { aiGenerated: true }),
+			...(threadsTopicTag && { topicTag: threadsTopicTag }),
 		}));
 	}
 	if (targets.platforms.includes('TUMBLR')) {

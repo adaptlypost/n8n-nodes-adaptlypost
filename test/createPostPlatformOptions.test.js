@@ -204,6 +204,35 @@ describe('Post > Create platform options', () => {
 		assert.equal(body.linkedinConfigs, undefined);
 	});
 
+	it('sends Threads Topic as topicTag on every selected Threads account', async () => {
+		const context = createContext({
+			accountIds: ['th-1', 'th-2', 'x-1'],
+			additionalFields: { threadsTopicTag: '  Product launches  ' },
+		});
+
+		await execute(context);
+
+		const body = context.postBody();
+		assert.deepEqual(body.threadsConfigs, [
+			{ connectionId: 'th-1', topicTag: 'Product launches' },
+			{ connectionId: 'th-2', topicTag: 'Product launches' },
+		]);
+		assert.equal(body.twitterConfigs, undefined);
+	});
+
+	it('sends Threads Topic next to Threads AI Generated', async () => {
+		const context = createContext({
+			accountIds: ['th-1'],
+			additionalFields: { threadsAiGenerated: true, threadsTopicTag: 'AI' },
+		});
+
+		await execute(context);
+
+		assert.deepEqual(context.postBody().threadsConfigs, [
+			{ connectionId: 'th-1', aiGenerated: true, topicTag: 'AI' },
+		]);
+	});
+
 	it('discloses an AI-generated person on every selected Pinterest account', async () => {
 		const context = createContext({
 			accountIds: ['pin-1'],
@@ -225,6 +254,7 @@ describe('Post > Create platform options', () => {
 				twitterAiGenerated: false,
 				pinterestAiGenerated: false,
 				threadsAiGenerated: false,
+				threadsTopicTag: '   ',
 			},
 		});
 

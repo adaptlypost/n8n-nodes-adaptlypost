@@ -17,6 +17,8 @@ export const PLATFORMS = [
 	'TELEGRAM',
 	'TUMBLR',
 	'WORDPRESS',
+	'REDDIT',
+	'MANUAL',
 ] as const;
 
 export type Platform = (typeof PLATFORMS)[number];
@@ -36,6 +38,8 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
 	TELEGRAM: 'Telegram',
 	TUMBLR: 'Tumblr',
 	WORDPRESS: 'WordPress',
+	REDDIT: 'Reddit',
+	MANUAL: 'Manual Channel',
 };
 
 export interface SocialAccount {
@@ -63,6 +67,8 @@ const CONNECTION_ID_FIELD: Record<Exclude<Platform, 'FACEBOOK'>, string> = {
 	TELEGRAM: 'telegramConnectionIds',
 	TUMBLR: 'tumblrConnectionIds',
 	WORDPRESS: 'wordpressConnectionIds',
+	REDDIT: 'redditConnectionIds',
+	MANUAL: 'manualChannelIds',
 };
 
 export const connectionField = (platform: Platform): string =>
@@ -133,6 +139,20 @@ export async function getInstagramAccounts(
 				? undefined
 				: 'Audio search needs an Instagram account connected through Facebook',
 		}));
+}
+
+export async function getPublishManuallyAccounts(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	const selected = this.getCurrentNodeParameter('accountIds');
+	const selectedIds = Array.isArray(selected) ? selected : [];
+	const { accounts } = await adaptlyPostApiRequest.call(this, 'GET', '/social-accounts');
+	const postable = (accounts as SocialAccount[]).filter((account) => account.platform !== 'MANUAL');
+	const chosen = postable.filter((account) => selectedIds.includes(account.id));
+	return (chosen.length ? chosen : postable).map((account) => ({
+		name: `${account.displayName} (${PLATFORM_LABELS[account.platform]})`,
+		value: account.id,
+	}));
 }
 
 export interface PinterestBoard {
@@ -294,4 +314,61 @@ export async function getWordPressCategories(
 		}
 	}
 	return options;
+}
+
+export interface RedditSubreddit {
+	name: string;
+	isFlairRequired: boolean | null;
+	flairs: { id: string; text: string }[];
+}
+
+export const subredditName = (value: unknown): string =>
+	String(value ?? '')
+		.trim()
+		.replace(/^\/?r\//i, '');
+
+async function listRedditSubreddits(this: ILoadOptionsFunctions): Promise<RedditSubreddit[]> {
+	const selected = this.getCurrentNodeParameter('accountIds');
+	const selectedIds = Array.isArray(selected) ? selected : [];
+	const { accounts } = await adaptlyPostApiRequest.call(this, 'GET', '/social-accounts');
+	const redditAccounts = (accounts as SocialAccount[]).filter(
+		(account) => account.platform === 'REDDIT' && account.status === 'active',
+	);
+	const chosen = redditAccounts.filter((account) => selectedIds.includes(account.id));
+
+	const byName = new Map<string, RedditSubreddit>();
+	for (const account of chosen.length ? chosen : redditAccounts) {
+		const { subreddits } = await adaptlyPostApiRequest.call(
+			this,
+			'GET',
+			`/social-accounts/${encodeURIComponent(account.id)}/reddit-subreddits`,
+		);
+		for (const subreddit of subreddits as RedditSubreddit[]) {
+			const key = subreddit.name.toLowerCase();
+			if (!byName.has(key)) byName.set(key, subreddit);
+		}
+	}
+	return [...byName.values()];
+}
+
+export async function getRedditSubreddits(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	return (await listRedditSubreddits.call(this)).map((subreddit) => ({
+		name: `r/${subreddit.name}`,
+		value: subreddit.name,
+		description: subreddit.isFlairRequired ? 'Needs a flair' : undefined,
+	}));
+}
+
+export async function getRedditFlairs(this: ILoadOptionsFunctions): Promise<INodePropertyOptions[]> {
+	const fields = this.getCurrentNodeParameter('additionalFields') as
+		| { redditSubreddit?: unknown }
+		| undefined;
+	const wanted = subredditName(fields?.redditSubreddit).toLowerCase();
+	if (!wanted) return [];
+	const subreddit = (await listRedditSubreddits.call(this)).find(
+		(entry) => entry.name.toLowerCase() === wanted,
+	);
+	return (subreddit?.flairs ?? []).map((flair) => ({ name: flair.text || flair.id, value: flair.id }));
 }

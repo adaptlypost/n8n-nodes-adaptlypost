@@ -4,7 +4,7 @@ import { DEFAULT_WAIT_TIMEOUT_SECONDS } from './postResults';
 
 const onlyPosts = { resource: ['post'] };
 const postBodyFields = { resource: ['post'], operation: ['create', 'validate'] };
-const withPostId = { resource: ['post'], operation: ['delete', 'get', 'getResults', 'publishDraft', 'retry', 'unschedule'] };
+const withPostId = { resource: ['post'], operation: ['delete', 'get', 'getResults', 'markPosted', 'publishDraft', 'retry', 'unschedule'] };
 
 export const postProperties: INodeProperties[] = [
 	{
@@ -45,6 +45,13 @@ export const postProperties: INodeProperties[] = [
 				value: 'getResults',
 				action: 'Get publishing results of a post',
 				description: 'Get the publishing outcome of a post on each platform',
+			},
+			{
+				name: 'Mark as Posted',
+				value: 'markPosted',
+				action: 'Mark a manual platform entry of a post as posted',
+				description:
+					'After you post by hand to a manual channel or a Publish Manually account, mark its platform entry as posted. Needs an Editor or Admin key.',
 			},
 			{
 				name: 'Publish Draft',
@@ -93,7 +100,7 @@ export const postProperties: INodeProperties[] = [
 		typeOptions: { loadOptionsMethod: 'getAccounts' },
 		displayOptions: { show: postBodyFields },
 		description:
-			'Connected accounts to post from. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			'Connected accounts to post from, Reddit accounts and manual channels included. A manual channel, such as Substack, is a place AdaptlyPost cannot post to: at the post time you get a reminder and the AdaptlyPost Trigger fires Post Due for Manual Publishing, then you post it yourself and run Mark as Posted. Manual channels are created in the AdaptlyPost app. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 	},
 	{
 		displayName: 'Content Type',
@@ -114,7 +121,7 @@ export const postProperties: INodeProperties[] = [
 		default: 'TEXT',
 		displayOptions: { show: postBodyFields },
 		description:
-			'Document is LinkedIn only and takes exactly one PDF, PPT, PPTX, DOC or DOCX file in Media URLs. AdaptlyPost refuses a Document post on another platform, with two or more files, or with an image or video, and refuses a document file on any other content type. Google Business Profile takes Text or Image, with one JPEG or PNG image up to 5 MB. Telegram takes Text, Image, Video or Carousel, with up to 10 JPEG, PNG or WebP images (10 MB each) or one MP4 or MOV video up to 50 MB. Tumblr takes Text, Image, Video or Carousel, with up to 30 JPEG or PNG images (10 MB each) or one MP4 video up to 500 MB and 10 minutes; it refuses WebP. WordPress takes Text, Image, Video or Carousel, with up to 20 media items: images up to 20 MB and video up to 500 MB.',
+			'Document is LinkedIn only and takes exactly one PDF, PPT, PPTX, DOC or DOCX file in Media URLs. AdaptlyPost refuses a Document post on another platform, with two or more files, or with an image or video, and refuses a document file on any other content type. Google Business Profile takes Text or Image, with one JPEG or PNG image up to 5 MB. Telegram takes Text, Image, Video or Carousel, with up to 10 JPEG, PNG or WebP images (10 MB each) or one MP4 or MOV video up to 50 MB. Tumblr takes Text, Image, Video or Carousel, with up to 30 JPEG or PNG images (10 MB each) or one MP4 video up to 500 MB and 10 minutes; it refuses WebP. WordPress takes Text, Image, Video or Carousel, with up to 20 media items: images up to 20 MB and video up to 500 MB. Reddit takes Text, Image, Video or Carousel (a gallery of 2 to 10 images), with JPEG, PNG, WebP or GIF images up to 20 MB each or one MP4, MOV or WebM video up to 1 GB and 4 seconds to 15 minutes long; Reddit Link adds a link to the post.',
 	},
 	{
 		displayName: 'Text',
@@ -124,7 +131,7 @@ export const postProperties: INodeProperties[] = [
 		default: '',
 		displayOptions: { show: postBodyFields },
 		description:
-			"Caption shared across the selected platforms. On LinkedIn, mention a company page with @[Page Name](urn:li:organization:12345), using the page's numeric ID and its name exactly as LinkedIn shows it, or paste the mention from Account > Look Up LinkedIn Company Page. Telegram takes up to 4096 characters, and a caption over 1024 characters goes out as its own message after the media. Tumblr takes up to 32768 characters. WordPress takes up to 100,000 characters and publishes them as the body of a blog post: blank lines start new paragraphs and bare links become clickable.",
+			"Caption shared across the selected platforms. On LinkedIn, mention a company page with @[Page Name](urn:li:organization:12345), using the page's numeric ID and its name exactly as LinkedIn shows it, or paste the mention from Account > Look Up LinkedIn Company Page. Telegram takes up to 4096 characters, and a caption over 1024 characters goes out as its own message after the media. Tumblr takes up to 32768 characters. WordPress takes up to 100,000 characters and publishes them as the body of a blog post: blank lines start new paragraphs and bare links become clickable. Reddit takes up to 30000 characters.",
 	},
 	{
 		displayName: 'Media URLs',
@@ -150,7 +157,7 @@ export const postProperties: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to disclose that the video was made or edited with AI. Facebook shows its "AI info" label on the post. Works on every Video post, whatever its Facebook Post Type, since Facebook publishes every video as a reel, and a video story carries the label too. Photos, carousels and text posts are refused.',
+					'Whether to disclose that the post was made or edited with AI. Facebook shows its "AI info" label on the post. Works on every Video post, whatever its Facebook Post Type, and on Image and Carousel posts that are not stories; a photo or carousel gets the label from an edit sent right after it publishes. Text posts and photo stories are refused with a 400.',
 			},
 			{
 				displayName: 'Facebook Carousel Cards',
@@ -258,7 +265,7 @@ export const postProperties: INodeProperties[] = [
 				placeholder: 'Add First Comment',
 				default: {},
 				description:
-					'A comment posted from the same account within about a minute of the post going out (about two minutes on YouTube), or within about a minute of Delay (Minutes) after it, one per platform. A comment that fails never fails the post: read firstCommentStatus and firstCommentError on the platform. A platform the post does not go to, a platform that also has Thread Replies, a private or made for kids YouTube video and a Facebook or Instagram story are refused.',
+					'A comment posted from the same account within about a minute of the post going out (about two minutes on YouTube), or within about a minute of Delay (Minutes) after it, one per platform. A comment can carry images: up to 4 on X, Threads, Bluesky and Mastodon, 1 on Facebook and LinkedIn, none on Instagram and YouTube. A comment that fails never fails the post: read firstCommentStatus and firstCommentError on the platform. A platform the post does not go to, a platform that also has Thread Replies, a private or made for kids YouTube video and a Facebook or Instagram story are refused.',
 				options: [
 					{
 						displayName: 'Comment',
@@ -269,29 +276,50 @@ export const postProperties: INodeProperties[] = [
 								name: 'platform',
 								type: 'options',
 								options: [
-									{ name: 'Bluesky', value: 'BLUESKY', description: 'Up to 300 characters, posted as a reply' },
+									{
+										name: 'Bluesky',
+										value: 'BLUESKY',
+										description: 'Up to 300 characters and 4 images, posted as a reply',
+									},
 									{
 										name: 'Facebook',
 										value: 'FACEBOOK',
 										description:
-											'Up to 8000 characters. A Page connected before Facebook got first comments needs one reconnect.',
+											'Up to 8000 characters and 1 image. A Page connected before Facebook got first comments needs one reconnect.',
 									},
 									{
 										name: 'Instagram',
 										value: 'INSTAGRAM',
 										description:
-											'Up to 2200 characters. An account connected before Instagram got first comments needs one reconnect.',
+											'Up to 2200 characters, no images. An account connected before Instagram got first comments needs one reconnect.',
 									},
-									{ name: 'LinkedIn', value: 'LINKEDIN', description: 'Up to 1250 characters' },
-									{ name: 'Mastodon', value: 'MASTODON', description: 'Up to 500 characters, posted as a reply' },
-									{ name: 'Threads', value: 'THREADS', description: 'Up to 500 characters, posted as a reply' },
+									{
+										name: 'LinkedIn',
+										value: 'LINKEDIN',
+										description: 'Up to 1250 characters and 1 image',
+									},
+									{
+										name: 'Mastodon',
+										value: 'MASTODON',
+										description: 'Up to 500 characters and 4 images, posted as a reply',
+									},
+									{
+										name: 'Threads',
+										value: 'THREADS',
+										description:
+											'Up to 500 characters and 4 images, posted as a reply. An account connected before November 28, 2026 needs one reconnect.',
+									},
 									{
 										name: 'X (Twitter)',
 										value: 'TWITTER',
 										description:
-											'Up to 280 characters, posted as a reply. Not retried if it fails.',
+											'Up to 280 characters and 4 images, posted as a reply. Not retried if it fails, and billed like any X post.',
 									},
-									{ name: 'YouTube', value: 'YOUTUBE', description: 'Up to 10000 characters' },
+									{
+										name: 'YouTube',
+										value: 'YOUTUBE',
+										description: 'Up to 10000 characters, no images',
+									},
 								],
 								default: 'LINKEDIN',
 							},
@@ -301,6 +329,16 @@ export const postProperties: INodeProperties[] = [
 								type: 'string',
 								typeOptions: { rows: 2 },
 								default: '',
+							},
+							{
+								displayName: 'Image URLs',
+								name: 'imageUrls',
+								type: 'string',
+								typeOptions: { rows: 2 },
+								default: '',
+								placeholder: 'https://example.com/chart.png',
+								description:
+									'Public URLs of JPEG, PNG, GIF or WebP images, one URL per line: up to 4 on X, Threads, Bluesky and Mastodon, 1 on Facebook and LinkedIn. Instagram and YouTube refuse images. Each image is copied into AdaptlyPost storage before posting.',
 							},
 							{
 								displayName: 'Delay (Minutes)',
@@ -766,6 +804,7 @@ export const postProperties: INodeProperties[] = [
 									{ name: 'LinkedIn', value: 'LINKEDIN' },
 									{ name: 'Mastodon', value: 'MASTODON' },
 									{ name: 'Pinterest', value: 'PINTEREST' },
+									{ name: 'Reddit', value: 'REDDIT' },
 									{ name: 'Telegram', value: 'TELEGRAM' },
 									{ name: 'Threads', value: 'THREADS' },
 									{ name: 'TikTok', value: 'TIKTOK' },
@@ -826,6 +865,7 @@ export const postProperties: INodeProperties[] = [
 									{ name: 'LinkedIn', value: 'LINKEDIN' },
 									{ name: 'Mastodon', value: 'MASTODON' },
 									{ name: 'Pinterest', value: 'PINTEREST' },
+									{ name: 'Reddit', value: 'REDDIT' },
 									{ name: 'Telegram', value: 'TELEGRAM' },
 									{ name: 'Threads', value: 'THREADS' },
 									{ name: 'TikTok', value: 'TIKTOK' },
@@ -848,6 +888,95 @@ export const postProperties: INodeProperties[] = [
 				],
 			},
 			{
+				displayName: 'Posting Queue Name or ID',
+				name: 'queueId',
+				type: 'options',
+				default: '',
+				typeOptions: { loadOptionsMethod: 'getPostingQueues' },
+				description:
+					'Schedule the post for the next free time of a posting queue instead of Scheduled At. Queues and their weekly posting times are set up in the AdaptlyPost app. Ignored with Save as Draft or Repeat. Scheduling needs an Editor or Admin key. A queue with no posting times or no free time left fails the item with a 400. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Publish Manually Account Names or IDs',
+				name: 'publishManuallyAccountIds',
+				type: 'multiOptions',
+				default: [],
+				typeOptions: {
+					loadOptionsMethod: 'getPublishManuallyAccounts',
+					loadOptionsDependsOn: ['accountIds'],
+				},
+				description:
+					'Accounts of this post that you post to by hand instead of AdaptlyPost publishing to them, listed from the accounts selected in Accounts. At the post time their entries wait as AWAITING_MANUAL, you get a reminder and the AdaptlyPost Trigger fires Post Due for Manual Publishing. Post it yourself, then run Mark as Posted. An account the post does not go to is ignored. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Queue Position',
+				name: 'queuePosition',
+				type: 'options',
+				options: [
+					{
+						name: 'First',
+						value: 'FIRST',
+						description:
+							'Take the first time of the queue and move the posts already queued one time later each',
+					},
+					{
+						name: 'Next Free Time',
+						value: 'NEXT_FREE',
+						description: 'Take the first time no other post of the same accounts holds',
+					},
+				],
+				default: 'NEXT_FREE',
+				description: 'Where the post goes in the posting queue. Ignored without Posting Queue.',
+			},
+			{
+				displayName: 'Reddit Flair Name or ID',
+				name: 'redditFlairId',
+				type: 'options',
+				default: '',
+				typeOptions: {
+					loadOptionsMethod: 'getRedditFlairs',
+					loadOptionsDependsOn: ['accountIds', 'additionalFields.redditSubreddit'],
+				},
+				description:
+					'Flair of the chosen subreddit, listed once Reddit Subreddit is set. A subreddit marked "Needs a flair" refuses a post without one. Applied to every selected Reddit account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Reddit Link',
+				name: 'redditLink',
+				type: 'string',
+				default: '',
+				placeholder: 'https://example.com/article',
+				description:
+					'A public http or https link sent with the Reddit post, up to 2048 characters. A link to a private or internal address fails the item with a 400. Applied to every selected Reddit account.',
+			},
+			{
+				displayName: 'Reddit NSFW',
+				name: 'redditNsfw',
+				type: 'boolean',
+				default: false,
+				description: 'Whether to mark the Reddit post NSFW. Applied to every selected Reddit account.',
+			},
+			{
+				displayName: 'Reddit Subreddit Name or ID',
+				name: 'redditSubreddit',
+				type: 'options',
+				default: '',
+				typeOptions: {
+					loadOptionsMethod: 'getRedditSubreddits',
+					loadOptionsDependsOn: ['accountIds'],
+				},
+				description:
+					'Subreddit to post to, listed from the Reddit accounts selected in Accounts. In an expression, pass the name without r/, 2 to 21 letters, digits or underscores. Needed with Reddit Title unless the post is a draft, or the item fails with REDDIT_SUBREDDIT_REQUIRED. Applied to every selected Reddit account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Reddit Title',
+				name: 'redditTitle',
+				type: 'string',
+				default: '',
+				description:
+					'Title of the Reddit post, up to 300 characters. Needed unless the post is a draft, or the item fails with REDDIT_TITLE_REQUIRED. Applied to every selected Reddit account.',
+			},
+			{
 				displayName: 'Save as Draft',
 				name: 'saveAsDraft',
 				type: 'boolean',
@@ -861,7 +990,7 @@ export const postProperties: INodeProperties[] = [
 				type: 'dateTime',
 				default: '',
 				description:
-					"Leave empty to publish immediately. With Save as Draft on, this is the draft's planned date: the post stays a draft, and Publish Draft schedules it for that date. Scheduling and publishing both need an Editor or Admin key.",
+					"Leave empty to publish immediately. With Save as Draft on, this is the draft's planned date: the post stays a draft, and Publish Draft schedules it for that date. Ignored when Posting Queue schedules the post. Scheduling and publishing both need an Editor or Admin key.",
 			},
 			{
 				displayName: 'Thread Replies',
@@ -888,12 +1017,17 @@ export const postProperties: INodeProperties[] = [
 										value: 'MASTODON',
 										description: "Up to 500 characters per reply, or the instance's own limit",
 									},
-									{ name: 'Threads', value: 'THREADS', description: 'Up to 500 characters per reply' },
+									{
+										name: 'Threads',
+										value: 'THREADS',
+										description:
+											'Up to 500 characters per reply. An account connected before November 28, 2026 needs one reconnect.',
+									},
 									{
 										name: 'X (Twitter)',
 										value: 'TWITTER',
 										description:
-											'Up to 280 characters per reply, more on X Premium. Not retried if it fails, and a lifetime deal account pays for each reply like any X post.',
+											'Up to 280 characters per reply, more on X Premium. Not retried if it fails, and each reply is billed like any X post.',
 									},
 								],
 								default: 'TWITTER',
@@ -1260,7 +1394,7 @@ export const postProperties: INodeProperties[] = [
 				type: 'boolean',
 				default: false,
 				description:
-					'Whether to keep links in the X text clickable. X charges over 10 times more for a post with a link, so AdaptlyPost breaks every link in X text by default (example.com becomes example. com). Only AppSumo lifetime deals can turn this on, and a kept link costs 20 credits instead of 2; on any other plan the post is refused with a 400.',
+					'Whether to keep links in the X text clickable. X charges over 10 times more for a post with a link, so AdaptlyPost breaks every link in X text by default (example.com becomes example. com). Any plan can turn this on, and each X post or reply that keeps a link costs 20 credits. An X post without a kept link is free, or 2 credits on an AppSumo lifetime deal. Ignored when the X text has no link.',
 			},
 			{
 				displayName: 'X Quote Of',
@@ -1476,6 +1610,26 @@ export const postProperties: INodeProperties[] = [
 		],
 	},
 	{
+		displayName: 'Platform Entry ID',
+		name: 'platformId',
+		type: 'string',
+		required: true,
+		default: '',
+		displayOptions: { show: { resource: ['post'], operation: ['markPosted'] } },
+		description:
+			'The entry ID of the manual channel or Publish Manually account, from platforms of Get or platformId of Get Results. The entry must be AWAITING_MANUAL.',
+	},
+	{
+		displayName: 'Post URL',
+		name: 'postUrl',
+		type: 'string',
+		default: '',
+		placeholder: 'https://example.substack.com/p/spring-launch',
+		displayOptions: { show: { resource: ['post'], operation: ['markPosted'] } },
+		description:
+			'Public http or https link of the live post, up to 2048 characters, kept as the postUrl of the entry. Leave empty when there is none.',
+	},
+	{
 		displayName: 'Platforms to Retry',
 		name: 'retryPlatformIds',
 		type: 'string',
@@ -1505,7 +1659,7 @@ export const postProperties: INodeProperties[] = [
 			hide: { publishNow: [true] },
 		},
 		description:
-			"Leave empty to use the draft's planned date: a draft with a future planned date is scheduled for it, and any other draft publishes immediately. A past time publishes immediately. Scheduling and publishing both need an Editor or Admin key.",
+			"Leave empty to use the draft's planned date: a draft with a future planned date is scheduled for it, and any other draft publishes immediately. A past time publishes immediately. Ignored when Posting Queue is set. Scheduling and publishing both need an Editor or Admin key.",
 	},
 	{
 		displayName: 'Timezone',
@@ -1514,6 +1668,43 @@ export const postProperties: INodeProperties[] = [
 		default: 'UTC',
 		displayOptions: { show: { resource: ['post'], operation: ['publishDraft'] } },
 		description: 'IANA name such as America/New_York',
+	},
+	{
+		displayName: 'Posting Queue Name or ID',
+		name: 'queueId',
+		type: 'options',
+		default: '',
+		typeOptions: { loadOptionsMethod: 'getPostingQueues' },
+		displayOptions: {
+			show: { resource: ['post'], operation: ['publishDraft'] },
+			hide: { publishNow: [true] },
+		},
+		description:
+			'Schedule the draft for the next free time of a posting queue instead of Scheduled At or its planned date. Queues and their weekly posting times are set up in the AdaptlyPost app. A queue with no posting times or no free time left fails the item with a 400. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+	},
+	{
+		displayName: 'Queue Position',
+		name: 'queuePosition',
+		type: 'options',
+		options: [
+			{
+				name: 'First',
+				value: 'FIRST',
+				description:
+					'Take the first time of the queue and move the posts already queued one time later each',
+			},
+			{
+				name: 'Next Free Time',
+				value: 'NEXT_FREE',
+				description: 'Take the first time no other post of the same accounts holds',
+			},
+		],
+		default: 'NEXT_FREE',
+		displayOptions: {
+			show: { resource: ['post'], operation: ['publishDraft'] },
+			hide: { publishNow: [true] },
+		},
+		description: 'Where the draft goes in the posting queue. Ignored without Posting Queue.',
 	},
 	{
 		displayName: 'Return All',
@@ -1557,8 +1748,10 @@ export const postProperties: INodeProperties[] = [
 					{ name: 'Google Business Profile', value: 'GOOGLE_BUSINESS' },
 					{ name: 'Instagram', value: 'INSTAGRAM' },
 					{ name: 'LinkedIn', value: 'LINKEDIN' },
+					{ name: 'Manual Channel', value: 'MANUAL' },
 					{ name: 'Mastodon', value: 'MASTODON' },
 					{ name: 'Pinterest', value: 'PINTEREST' },
+					{ name: 'Reddit', value: 'REDDIT' },
 					{ name: 'Telegram', value: 'TELEGRAM' },
 					{ name: 'Threads', value: 'THREADS' },
 					{ name: 'TikTok', value: 'TIKTOK' },

@@ -146,6 +146,22 @@ export function describeApiError(body: ApiErrorBody): string {
 			return 'Use a LinkedIn company page URL such as https://www.linkedin.com/company/acme/, its vanity name (acme) or @acme.';
 		case 'linkedin_organization_lookup_unavailable':
 			return 'No LinkedIn account of the workspace could run the lookup. Connect or reconnect one in AdaptlyPost, ideally a company page the workspace administers.';
+		case 'posting_queue_not_found':
+			return 'No posting queue with this ID in the workspace. Pick one from the Posting Queue list.';
+		case 'posting_queue_has_no_slots':
+			return 'The posting queue has no posting times. Add them to the queue in the AdaptlyPost app.';
+		case 'posting_queue_full':
+			return 'The posting queue has no free time left. Free a time in the queue or use another queue.';
+		case 'posting_queue_busy':
+			return 'Another change to the posting queues was saving. Run the node again.';
+		case 'manual_post_not_found':
+			return 'The post has no platform entry with this ID. Check the Post ID and the Platform Entry ID from Get Results.';
+		case 'manual_post_not_awaiting':
+			return 'The entry is not waiting to be posted by hand, for example because it is already marked as posted. Nothing to do.';
+		case 'manual_post_url_refused':
+			return 'Post URL must be a public http or https link to the live post, or empty.';
+		case 'workspace_connection_limit_reached':
+			return 'The target workspace has used its connection limit. Free a connection there and run the node again.';
 		case 'subscription_required':
 			return 'The workspace plan does not allow this. Update the subscription in the AdaptlyPost app.';
 		default:

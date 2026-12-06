@@ -14,6 +14,9 @@ import {
 	getInstagramAccounts,
 	getPinterestAccounts,
 	getPinterestBoards,
+	getPublishManuallyAccounts,
+	getRedditFlairs,
+	getRedditSubreddits,
 	getWordPressAccounts,
 	getWordPressCategories,
 	getYouTubePlaylists,
@@ -21,13 +24,15 @@ import {
 	type PinterestBoard,
 	type Platform,
 	type SocialAccount,
+	subredditName,
 } from './accounts';
 import { inboxProperties } from './inbox.properties';
 import { runInbox } from './inbox';
 import { getLabels } from './labels';
 import { labelProperties } from './labels.properties';
-import { uploadMediaFromUrl, uploadReplyImageFromUrl } from './media';
+import { uploadCommentImageFromUrl, uploadMediaFromUrl, uploadReplyImageFromUrl } from './media';
 import { postProperties } from './post.properties';
+import { getPostingQueues } from './postingQueues';
 import { DEFAULT_WAIT_TIMEOUT_SECONDS, PostResultError, waitForPostResults } from './postResults';
 import { analyticsProperties } from './analytics.properties';
 import { recurringPostProperties } from './recurringPost.properties';
@@ -116,6 +121,20 @@ export class AdaptlyPost implements INodeType {
 							'Find a LinkedIn company page by its URL or vanity name. Returns the mention to paste as is into a LinkedIn post text to tag the page.',
 					},
 					{
+						name: 'Move',
+						value: 'move',
+						action: 'Move an account to another workspace',
+						description:
+							'Move a connected account to another workspace of the organization with its analytics, inbox, drafts and scheduled posts. Posts shared with accounts that stay are split. Run Move Preview first and confirm the account and target workspace before moving. Needs a key with accounts.manage created by an organization owner or admin.',
+					},
+					{
+						name: 'Move Preview',
+						value: 'movePreview',
+						action: 'Preview moving an account to another workspace',
+						description:
+							'Count the draft and scheduled posts that would move with the account, and those that would be split, without moving anything. Does not check the connection limit of the target workspace.',
+					},
+					{
 						name: 'Remove',
 						value: 'remove',
 						action: 'Remove an account',
@@ -183,9 +202,21 @@ export class AdaptlyPost implements INodeType {
 				required: true,
 				default: '',
 				typeOptions: { loadOptionsMethod: 'getAccounts' },
-				displayOptions: { show: { resource: ['account'], operation: ['check', 'remove'] } },
+				displayOptions: {
+					show: { resource: ['account'], operation: ['check', 'move', 'movePreview', 'remove'] },
+				},
 				description:
-					'Account to check or disconnect, such as the account ID from the Account Disconnected trigger, or a Facebook page ID. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					'Account to check, move or disconnect, such as the account ID from the Account Disconnected trigger, or a Facebook page ID. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Target Workspace ID',
+				name: 'workspaceId',
+				type: 'string',
+				required: true,
+				default: '',
+				displayOptions: { show: { resource: ['account'], operation: ['move', 'movePreview'] } },
+				description:
+					'The workspace to move the account to, in the same organization: the ID GET /workspaces returns for it',
 			},
 			{
 				displayName: 'Audio Type',
@@ -221,6 +252,10 @@ export class AdaptlyPost implements INodeType {
 			getLabels,
 			getPinterestAccounts,
 			getPinterestBoards,
+			getPostingQueues,
+			getPublishManuallyAccounts,
+			getRedditFlairs,
+			getRedditSubreddits,
 			getWordPressAccounts,
 			getWordPressCategories,
 			getYouTubePlaylists,
@@ -348,6 +383,25 @@ async function runOperation(
 				{},
 			);
 		}
+		if (operation === 'movePreview') {
+			const accountId = this.getNodeParameter('accountId', i) as string;
+			return adaptlyPostApiRequest.call(
+				this,
+				'GET',
+				`/social-accounts/${encodeURIComponent(accountId)}/move-preview`,
+				undefined,
+				{ workspaceId: this.getNodeParameter('workspaceId', i) },
+			);
+		}
+		if (operation === 'move') {
+			const accountId = this.getNodeParameter('accountId', i) as string;
+			return adaptlyPostApiRequest.call(
+				this,
+				'POST',
+				`/social-accounts/${encodeURIComponent(accountId)}/move`,
+				{ workspaceId: this.getNodeParameter('workspaceId', i) },
+			);
+		}
 		if (operation === 'remove') {
 			const accountId = this.getNodeParameter('accountId', i) as string;
 			return adaptlyPostApiRequest.call(
@@ -416,17 +470,34 @@ async function runOperation(
 			);
 		case 'publishDraft': {
 			const publishNow = this.getNodeParameter('publishNow', i, false) === true;
+			const queueId = publishNow ? '' : (this.getNodeParameter('queueId', i, '') as string);
 			return adaptlyPostApiRequest.call(
 				this,
 				'POST',
 				`/social-posts/${this.getNodeParameter('postId', i)}/publish`,
 				{
-					scheduledAt: publishNow
-						? undefined
-						: this.getNodeParameter('scheduledAt', i, '') || undefined,
+					scheduledAt:
+						publishNow || queueId
+							? undefined
+							: this.getNodeParameter('scheduledAt', i, '') || undefined,
 					timezone: this.getNodeParameter('timezone', i, 'UTC') || 'UTC',
 					...(publishNow && { publishNow: true }),
+					...(queueId && {
+						queueId,
+						queuePosition: this.getNodeParameter('queuePosition', i, 'NEXT_FREE'),
+					}),
 				},
+			);
+		}
+		case 'markPosted': {
+			const postId = this.getNodeParameter('postId', i) as string;
+			const platformId = this.getNodeParameter('platformId', i) as string;
+			const postUrl = String(this.getNodeParameter('postUrl', i, '')).trim();
+			return adaptlyPostApiRequest.call(
+				this,
+				'POST',
+				`/social-posts/${encodeURIComponent(postId)}/platforms/${encodeURIComponent(platformId)}/mark-posted`,
+				postUrl ? { postUrl } : {},
 			);
 		}
 		case 'retry': {
@@ -712,6 +783,27 @@ function readWordPressCategories(
 	return bySite;
 }
 
+async function readFirstComments(
+	this: IExecuteFunctions,
+	options: IDataObject,
+	i: number,
+): Promise<IDataObject[]> {
+	const comments: IDataObject[] = [];
+	for (const comment of fixedCollectionEntries(options.firstComments, 'comment')) {
+		const mediaUrls: string[] = [];
+		for (const sourceUrl of asLines(comment.imageUrls).filter(Boolean)) {
+			mediaUrls.push(await uploadCommentImageFromUrl.call(this, sourceUrl, i));
+		}
+		comments.push({
+			platform: comment.platform,
+			text: comment.text,
+			delayMinutes: comment.delayMinutes ? comment.delayMinutes : undefined,
+			mediaUrls: mediaUrls.length ? mediaUrls : undefined,
+		});
+	}
+	return comments;
+}
+
 async function readThreadReplies(
 	this: IExecuteFunctions,
 	options: IDataObject,
@@ -910,6 +1002,8 @@ async function buildPostBody(
 	const options = this.getNodeParameter('additionalFields', i, {}) as IDataObject;
 	const pinterestBoard = readPinterestBoardChoice.call(this, options, i);
 	const recurrence = readRecurrence.call(this, i);
+	const queueId = String(options.queueId ?? '').trim();
+	const queueSchedules = Boolean(queueId) && options.saveAsDraft !== true && !recurrence;
 	const { accounts } = await adaptlyPostApiRequest.call(this, 'GET', '/social-accounts');
 	let targets;
 	try {
@@ -930,17 +1024,15 @@ async function buildPostBody(
 		text: this.getNodeParameter('text', i, '') || undefined,
 		mediaUrls: mediaUrls.length ? mediaUrls : undefined,
 		mediaAltTexts: mediaUrls.length && options.mediaAltTexts ? asLines(options.mediaAltTexts) : undefined,
-		scheduledAt: options.scheduledAt || undefined,
+		scheduledAt: queueSchedules ? undefined : options.scheduledAt || undefined,
 		timezone: options.timezone || 'UTC',
 		saveAsDraft: options.saveAsDraft === true,
 		recurrence,
 		labelIds: asList(options.labelIds ?? []),
+		publishManuallyAccountIds: asList(options.publishManuallyAccountIds ?? []),
+		...(queueId && { queueId, queuePosition: options.queuePosition || 'NEXT_FREE' }),
 		twitterKeepLinks: targets.platforms.includes('TWITTER') && options.twitterKeepLinks === true ? true : undefined,
-		firstComments: fixedCollectionEntries(options.firstComments, 'comment').map((comment) => ({
-			platform: comment.platform,
-			text: comment.text,
-			delayMinutes: comment.delayMinutes ? comment.delayMinutes : undefined,
-		})),
+		firstComments: await readFirstComments.call(this, options, i),
 		platformAspectRatios: fixedCollectionEntries(options.platformAspectRatios, 'shape').map(
 			(shape) => ({
 				platform: shape.platform,
@@ -965,6 +1057,7 @@ async function buildPostBody(
 		'platformMedia',
 		'platformTexts',
 		'platformThumbnails',
+		'publishManuallyAccountIds',
 		'threadReplies',
 	]) {
 		if ((body[field] as IDataObject[]).length === 0) delete body[field];
@@ -1098,6 +1191,23 @@ async function buildPostBody(
 			...(options.threadsAiGenerated === true && { aiGenerated: true }),
 			...(threadsTopicTag && { topicTag: threadsTopicTag }),
 		}));
+	}
+	if (targets.platforms.includes('REDDIT')) {
+		const subreddit = subredditName(options.redditSubreddit);
+		const title = String(options.redditTitle ?? '').trim();
+		const flairId = String(options.redditFlairId ?? '').trim();
+		const link = String(options.redditLink ?? '').trim();
+		const nsfw = options.redditNsfw === true;
+		if (subreddit || title || flairId || link || nsfw) {
+			body.redditConfigs = ids('REDDIT').map((connectionId) => ({
+				connectionId,
+				subreddit: subreddit || undefined,
+				title: title || undefined,
+				flairId: flairId || undefined,
+				link: link || undefined,
+				nsfw: nsfw || undefined,
+			}));
+		}
 	}
 	if (targets.platforms.includes('TUMBLR')) {
 		const tags = readTumblrTags.call(this, options, i);

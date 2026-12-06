@@ -17,7 +17,7 @@ const POST_MEDIA_TYPES = {
 	'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
 } as const;
 
-const REPLY_IMAGE_TYPES = {
+const IMAGE_TYPES = {
 	'image/jpeg': '.jpg',
 	'image/png': '.png',
 	'image/gif': '.gif',
@@ -52,8 +52,22 @@ export function uploadReplyImageFromUrl(
 		this,
 		sourceUrl,
 		itemIndex,
-		REPLY_IMAGE_TYPES,
+		IMAGE_TYPES,
 		'A thread reply takes JPEG, PNG, GIF or WebP images.',
+	);
+}
+
+export function uploadCommentImageFromUrl(
+	this: IExecuteFunctions,
+	sourceUrl: string,
+	itemIndex: number,
+): Promise<string> {
+	return uploadFromUrl.call(
+		this,
+		sourceUrl,
+		itemIndex,
+		IMAGE_TYPES,
+		'A first comment takes JPEG, PNG, GIF or WebP images.',
 	);
 }
 

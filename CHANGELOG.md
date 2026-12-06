@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.33.0
+
+- Reddit accounts can be picked in Accounts on Create and Validate, sent as `redditConnectionIds`. Additional Fields take Reddit Subreddit (a dropdown of the subreddits the selected accounts can post to, from GET /social-accounts/{id}/reddit-subreddits), Reddit Flair (the chosen subreddit's flairs), Reddit Title, Reddit Link and Reddit NSFW, sent as `redditConfigs` for every selected Reddit account. A post that is not a draft needs a subreddit and a title. Platform Texts, Platform Media and the Get Many platform filter take Reddit.
+- Additional Fields take Posting Queue and Queue Position on Create and Validate, and Publish Draft takes them too. The dropdown lists the workspace's queues from GET /posting-queues, and the post goes to the queue's next free time (`NEXT_FREE`) or its first time (`FIRST`) instead of Scheduled At. Queue errors come with an explanation: `posting_queue_not_found`, `posting_queue_has_no_slots`, `posting_queue_full` and `posting_queue_busy`.
+- Manual channels can be picked in Accounts, sent as `manualChannelIds`, and Additional Fields take Publish Manually, sent as `publishManuallyAccountIds`, for accounts you post to by hand. New Post > Mark as Posted marks such an entry posted, with an optional link to the live post, through POST /social-posts/{id}/platforms/{platformId}/mark-posted.
+- New Account > Move and Account > Move Preview move a connected account to another workspace of the organization, or count what would move first. Both need an organization owner's or admin's key with `accounts.manage`.
+- First Comments take Image URLs, one per line, sent as `firstComments[].mediaUrls`: up to 4 images on X, Threads, Bluesky and Mastodon, 1 on Facebook and LinkedIn.
+- X Keep Links Clickable works on every plan. A post or reply that keeps a link costs 20 credits. Facebook AI Generated now says it works on image and carousel posts that are not stories, not only videos. Threads first comments and thread replies say that an account connected before November 28, 2026 needs one reconnect, and the X thread reply text no longer singles out lifetime deals.
+
 ## 0.32.0
 
 - Additional Fields take Threads Topic, sent as `threadsConfigs[].topicTag` for every selected Threads account. Threads gets it as `topic_tag`, so the topic shows on the post without a hashtag in the text. It takes 1 to 50 characters with no periods or ampersands, one topic per post, and thread replies don't carry it. The platform entry reads `threadsTopicTag`.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.0
+
+- Additional Fields take Facebook Link and LinkedIn Link on Create and Validate, sent as `facebookConfigs[].link` and `linkedinConfigs[].link` for every selected account of that platform. Each is the URL of a link card on a text post with no media. The caption goes out as written, and the card shows the page's Open Graph image, title and description and opens the URL. UTM parameters are kept. On Facebook the link wins over Facebook Text Background ID, and on LinkedIn it is ignored with LinkedIn Reshare Of. Without a link, the first URL in the text still becomes the card. If the platform refuses the card, or LinkedIn finds no preview, the post goes out as plain text with the URL after the caption. A link on a post with media fails the item with `LINK_CARD_TEXT_ONLY`, and a link to a private or internal address with `LINK_CARD_NOT_PUBLIC`. The platform entry reads `facebookLink` and `linkedinLink`.
+
 ## 0.33.0
 
 - Reddit accounts can be picked in Accounts on Create and Validate, sent as `redditConnectionIds`. Additional Fields take Reddit Subreddit (a dropdown of the subreddits the selected accounts can post to, from GET /social-accounts/{id}/reddit-subreddits), Reddit Flair (the chosen subreddit's flairs), Reddit Title, Reddit Link and Reddit NSFW, sent as `redditConfigs` for every selected Reddit account. A post that is not a draft needs a subreddit and a title. Platform Texts, Platform Media and the Get Many platform filter take Reddit.

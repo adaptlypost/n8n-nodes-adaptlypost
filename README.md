@@ -41,6 +41,7 @@ Additional Fields also hold the options below. Each one applies to every selecte
 - Instagram Audio: music or an original sound added to a Reel. Get the Audio ID from Account > Search Instagram Audio, which needs an Instagram account connected through Facebook. Leave Search Query empty to get trending audio.
 - Threads Topic: the topic of the Threads post, sent as `threadsConfigs[].topicTag`. Unlike a hashtag in the text, the word stays out of the post text. 1 to 50 characters with no periods or ampersands, one topic per post, and thread replies don't carry it. Post > Get returns it as `threadsTopicTag` on each Threads platform entry.
 - Facebook Text Background ID: a colored background for a short text post with no media.
+- Facebook Link: the URL of a link card on a text post with no media, sent as `facebookConfigs[].link`. The caption goes out as written, and the card shows the page's Open Graph image, title and description and opens the URL. It wins over Facebook Text Background ID. Post > Get returns it as `facebookLink`.
 - Facebook Image Layout: Grid (the default) shows the images as a photo grid. Carousel shows them as swipeable cards, each opening its own link, and needs 2 to 5 images, no videos and Facebook Post Type Feed.
 - Facebook Carousel Cards: one card per image, in the same order as Media URLs, up to 5, each with a link and an optional title and description. Facebook shows the card image and title only for links to a website the page owns; for other links the post fails with an explanation.
 - YouTube AI Generated: YouTube shows its "Altered or synthetic content" label on the video. Use it for realistic content that was generated or altered, such as an AI voice, an AI avatar or edited footage that looks real. Works on videos and Shorts.
@@ -57,6 +58,7 @@ Additional Fields also hold the options below. Each one applies to every selecte
 - YouTube Tags (one per line, up to 20), YouTube License, YouTube Category ID, YouTube Playlist Name or ID (listed from the selected channel), YouTube Notify Subscribers, YouTube Allow Embedding and YouTube Made for Kids: sent in `youtubeConfigs`.
 - X Quote Of: quote one of the account's own X posts, by link or ID, with the text as the commentary.
 - LinkedIn Reshare Of: reshare a LinkedIn post by its `urn:li:share:` or `urn:li:ugcPost:` URN or its link, with the text as the commentary.
+- LinkedIn Link: the URL of an article card on a text post with no media, sent as `linkedinConfigs[].link`. The caption goes out as written, and LinkedIn builds the card from the page's Open Graph title, description and image. Ignored with LinkedIn Reshare Of. Post > Get returns it as `linkedinLink`.
 - Pinterest Title: the pin title, up to 100 characters.
 - Facebook Video Title: the title of a Facebook video, up to 255 characters.
 - X Keep Links Clickable: works on every plan. By default AdaptlyPost breaks links in X text, because X charges far more for a post with a link. Each X post or reply that keeps a link costs 20 credits. An X post without a kept link is free, or 2 credits on an AppSumo lifetime deal.

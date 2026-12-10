@@ -1130,9 +1130,11 @@ async function buildPostBody(
 			audio: instagramAudio,
 		}));
 	}
+	const facebookLink = String(options.facebookLink ?? '').trim();
 	if (
 		targets.platforms.includes('FACEBOOK') &&
 		(options.facebookPostType ||
+			facebookLink ||
 			options.facebookShareToStory === true ||
 			options.facebookAiGenerated === true ||
 			options.facebookTextFormatPresetId ||
@@ -1153,6 +1155,7 @@ async function buildPostBody(
 			shareToStory: options.facebookShareToStory === true ? true : undefined,
 			videoTitle: options.facebookVideoTitle || undefined,
 			textFormatPresetId: options.facebookTextFormatPresetId || undefined,
+			link: facebookLink || undefined,
 			imageLayout: options.facebookImageLayout || undefined,
 			carouselCards: carouselCards.length ? carouselCards : undefined,
 			aiGenerated: options.facebookAiGenerated === true ? true : undefined,
@@ -1164,11 +1167,16 @@ async function buildPostBody(
 			googleBusinessConfig(connectionId, googleBusiness),
 		);
 	}
-	if (targets.platforms.includes('LINKEDIN') && (options.linkedinDocumentTitle || options.linkedinReshareOf)) {
+	const linkedinLink = String(options.linkedinLink ?? '').trim();
+	if (
+		targets.platforms.includes('LINKEDIN') &&
+		(options.linkedinDocumentTitle || options.linkedinReshareOf || linkedinLink)
+	) {
 		body.linkedinConfigs = ids('LINKEDIN').map((connectionId) => ({
 			connectionId,
 			documentTitle: options.linkedinDocumentTitle || undefined,
 			reshareOf: options.linkedinReshareOf || undefined,
+			link: linkedinLink || undefined,
 		}));
 	}
 	if (

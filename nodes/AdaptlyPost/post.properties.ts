@@ -222,6 +222,15 @@ export const postProperties: INodeProperties[] = [
 					'A carousel needs 2 to 5 images, no videos, Facebook Post Type Feed, and one Facebook Carousel Card per image',
 			},
 			{
+				displayName: 'Facebook Link',
+				name: 'facebookLink',
+				type: 'string',
+				default: '',
+				placeholder: 'https://example.com/article',
+				description:
+					"Destination URL for a link card on a text post; the caption is posted as-is. The card shows the page's Open Graph image, title and description and opens this URL. Text posts without media only. Takes precedence over Facebook Text Background ID. A public http or https URL, up to 2048 characters. Applied to every selected Facebook page.",
+			},
+			{
 				displayName: 'Facebook Post Type',
 				name: 'facebookPostType',
 				type: 'options',
@@ -699,6 +708,15 @@ export const postProperties: INodeProperties[] = [
 				placeholder: 'Q3 product roadmap',
 				description:
 					'Title LinkedIn shows on a Document post, up to 100 characters. Defaults to the file name. Applied to every selected LinkedIn account; ignored for other content types.',
+			},
+			{
+				displayName: 'LinkedIn Link',
+				name: 'linkedinLink',
+				type: 'string',
+				default: '',
+				placeholder: 'https://example.com/article',
+				description:
+					"Destination URL for a link card on a text post; the caption is posted as-is. The card shows the page's Open Graph image, title and description and opens this URL. Text posts without media only. Ignored with LinkedIn Reshare Of. A public http or https URL, up to 2048 characters. Applied to every selected LinkedIn account.",
 			},
 			{
 				displayName: 'LinkedIn Reshare Of',

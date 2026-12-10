@@ -204,6 +204,34 @@ describe('Post > Create platform options', () => {
 		assert.equal(body.linkedinConfigs, undefined);
 	});
 
+	it('sends a Facebook and a LinkedIn link card URL, trimmed', async () => {
+		const context = createContext({
+			accountIds: ['fb-1', 'li-1', 'x-1'],
+			additionalFields: {
+				facebookLink: ' https://example.com/fb?utm_source=n8n ',
+				linkedinLink: 'https://example.com/li',
+			},
+		});
+
+		await execute(context);
+
+		const body = context.postBody();
+		assert.deepEqual(body.facebookConfigs, [{ pageId: 'fb-1', link: 'https://example.com/fb?utm_source=n8n' }]);
+		assert.deepEqual(body.linkedinConfigs, [{ connectionId: 'li-1', link: 'https://example.com/li' }]);
+	});
+
+	it('sends no Facebook or LinkedIn config for a blank link', async () => {
+		const context = createContext({
+			accountIds: ['fb-1', 'li-1'],
+			additionalFields: { facebookLink: '  ', linkedinLink: '' },
+		});
+
+		await execute(context);
+
+		assert.equal(context.postBody().facebookConfigs, undefined);
+		assert.equal(context.postBody().linkedinConfigs, undefined);
+	});
+
 	it('sends Threads Topic as topicTag on every selected Threads account', async () => {
 		const context = createContext({
 			accountIds: ['th-1', 'th-2', 'x-1'],

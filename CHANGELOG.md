@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.34.1
+
+- Tumblr Source URL says that a link to a private or internal address fails the item with a 400. The API now checks the source link on create and validate, the way it checks Reddit Link.
+
 ## 0.34.0
 
 - Additional Fields take Facebook Link and LinkedIn Link on Create and Validate, sent as `facebookConfigs[].link` and `linkedinConfigs[].link` for every selected account of that platform. Each is the URL of a link card on a text post with no media. The caption goes out as written, and the card shows the page's Open Graph image, title and description and opens the URL. UTM parameters are kept. On Facebook the link wins over Facebook Text Background ID, and on LinkedIn it is ignored with LinkedIn Reshare Of. Without a link, the first URL in the text still becomes the card. If the platform refuses the card, or LinkedIn finds no preview, the post goes out as plain text with the URL after the caption. A link on a post with media fails the item with `LINK_CARD_TEXT_ONLY`, and a link to a private or internal address with `LINK_CARD_NOT_PUBLIC`. The platform entry reads `facebookLink` and `linkedinLink`.

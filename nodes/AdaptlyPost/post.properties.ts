@@ -1213,7 +1213,7 @@ export const postProperties: INodeProperties[] = [
 				default: '',
 				placeholder: 'https://example.com/article',
 				description:
-					'Link Tumblr shows as the source of the post, up to 2048 characters. Applied to every selected Tumblr blog.',
+					'Link Tumblr shows as the source of the post, up to 2048 characters. A link to a private or internal address fails the item with a 400. Applied to every selected Tumblr blog.',
 			},
 			{
 				displayName: 'Tumblr Tags',

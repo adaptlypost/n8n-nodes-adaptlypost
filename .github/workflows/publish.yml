@@ -11,7 +11,7 @@
 # provenance flag passed by `npm run release` in CI, and the publish step will
 # fail. Check the version installed in this project with:
 #
-#   npm list @n8n/node-cli
+#   pnpm list @n8n/node-cli
 #
 # To upgrade, add @n8n/node-cli@latest as a dev dependency using your package manager.
 #
@@ -75,14 +75,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v6
+
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 'lts/*'
-          cache: 'npm'
+          cache: 'pnpm'
 
       - name: Install dependencies
-        run: 'npm ci'
+        run: 'pnpm install --frozen-lockfile'
 
       - name: Release
         # Publishes to npm with a provenance attestation (requires id-token: write above).

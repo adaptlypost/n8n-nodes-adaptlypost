@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.35.1
+
+- Search Query on Account > Search Instagram Audio moved into Additional Fields, and Audio Type is now required. The n8n community node review flagged both. A workflow that set Search Query before this release needs it set again under Additional Fields, or the search returns trending audio.
+
 ## 0.35.0
 
 - Snapchat accounts can be picked in Accounts on Create and Validate, sent as `snapchatConnectionIds`. Posts go to the account's Snapchat Public Profile. Additional Fields take Snapchat Post Type and Snapchat Story Duration, sent as `snapchatConfigs` for every selected Snapchat account. Snapchat Post Type is Story, the default, or Spotlight. Snapchat Story Duration keeps a story up for one day, the default, or two days, three days or one week, and is ignored for a Spotlight. A Snapchat post is one JPEG or PNG image up to 100 MB or one MP4 video up to 400 MB and 5 seconds to 5 minutes long. A story carries no text. A Spotlight takes only a video, with the text, up to 160 characters, as its description, and Snapchat reviews it before it goes live. A Spotlight on a post without a video fails the item with `SNAPCHAT_SPOTLIGHT_VIDEO_REQUIRED`. Platform Texts, Platform Media and the Get Many platform filter take Snapchat. The platform entry reads `snapchatPostType` and `snapchatStoryDuration`.

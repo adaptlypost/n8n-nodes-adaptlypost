@@ -1,0 +1,21 @@
+CHANGELOG.md
+  s_72bf44e8d83594::t_127ba6005e5a64 3-6
+package.json
+  s_72bf44e8d83594::t_f4fbd563590af8 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "46ca64d800351900244aa47da02d619d2c2f4a62",
+  "prompts": {},
+  "sessions": {
+    "s_72bf44e8d83594": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "a8d1c0b0-769e-4e19-abc8-9f34e9123894",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

@@ -226,16 +226,26 @@ export class AdaptlyPost implements INodeType {
 					{ name: 'Music', value: 'music' },
 					{ name: 'Original Sound', value: 'original_sound' },
 				],
+				required: true,
 				default: 'music',
 				displayOptions: { show: { resource: ['account'], operation: ['searchInstagramAudio'] } },
 			},
 			{
-				displayName: 'Search Query',
-				name: 'searchQuery',
-				type: 'string',
-				default: '',
+				displayName: 'Additional Fields',
+				name: 'additionalFields',
+				type: 'collection',
+				placeholder: 'Add Field',
+				default: {},
 				displayOptions: { show: { resource: ['account'], operation: ['searchInstagramAudio'] } },
-				description: 'Keyword filter, up to 100 characters. Leave empty for trending audio.',
+				options: [
+					{
+						displayName: 'Search Query',
+						name: 'searchQuery',
+						type: 'string',
+						default: '',
+						description: 'Keyword filter, up to 100 characters. Leave empty for trending audio.',
+					},
+				],
 			},
 			...postProperties,
 			...analyticsProperties,
@@ -341,7 +351,7 @@ async function runOperation(
 				undefined,
 				{
 					audioType: this.getNodeParameter('audioType', i),
-					searchQuery: this.getNodeParameter('searchQuery', i, '') || undefined,
+					searchQuery: this.getNodeParameter('additionalFields.searchQuery', i, '') || undefined,
 				},
 			);
 			return audio as IDataObject[];

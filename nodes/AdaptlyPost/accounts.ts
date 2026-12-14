@@ -18,6 +18,7 @@ export const PLATFORMS = [
 	'TUMBLR',
 	'WORDPRESS',
 	'REDDIT',
+	'SNAPCHAT',
 	'MANUAL',
 ] as const;
 
@@ -39,6 +40,7 @@ export const PLATFORM_LABELS: Record<Platform, string> = {
 	TUMBLR: 'Tumblr',
 	WORDPRESS: 'WordPress',
 	REDDIT: 'Reddit',
+	SNAPCHAT: 'Snapchat',
 	MANUAL: 'Manual Channel',
 };
 
@@ -68,6 +70,7 @@ const CONNECTION_ID_FIELD: Record<Exclude<Platform, 'FACEBOOK'>, string> = {
 	TUMBLR: 'tumblrConnectionIds',
 	WORDPRESS: 'wordpressConnectionIds',
 	REDDIT: 'redditConnectionIds',
+	SNAPCHAT: 'snapchatConnectionIds',
 	MANUAL: 'manualChannelIds',
 };
 

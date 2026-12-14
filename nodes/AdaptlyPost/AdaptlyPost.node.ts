@@ -1217,6 +1217,18 @@ async function buildPostBody(
 			}));
 		}
 	}
+	if (targets.platforms.includes('SNAPCHAT')) {
+		const postType = String(options.snapchatPostType ?? '').trim();
+		const storyDuration =
+			postType === 'SPOTLIGHT' ? '' : String(options.snapchatStoryDuration ?? '').trim();
+		if (postType || storyDuration) {
+			body.snapchatConfigs = ids('SNAPCHAT').map((connectionId) => ({
+				connectionId,
+				postType: postType || undefined,
+				storyDuration: storyDuration || undefined,
+			}));
+		}
+	}
 	if (targets.platforms.includes('TUMBLR')) {
 		const tags = readTumblrTags.call(this, options, i);
 		const title = String(options.tumblrTitle ?? '').trim();

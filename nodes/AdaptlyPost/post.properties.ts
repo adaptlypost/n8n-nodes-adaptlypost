@@ -100,7 +100,7 @@ export const postProperties: INodeProperties[] = [
 		typeOptions: { loadOptionsMethod: 'getAccounts' },
 		displayOptions: { show: postBodyFields },
 		description:
-			'Connected accounts to post from, Reddit accounts and manual channels included. A manual channel, such as Substack, is a place AdaptlyPost cannot post to: at the post time you get a reminder and the AdaptlyPost Trigger fires Post Due for Manual Publishing, then you post it yourself and run Mark as Posted. Manual channels are created in the AdaptlyPost app. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			'Connected accounts to post from, Reddit and Snapchat accounts and manual channels included. A manual channel, such as Substack, is a place AdaptlyPost cannot post to: at the post time you get a reminder and the AdaptlyPost Trigger fires Post Due for Manual Publishing, then you post it yourself and run Mark as Posted. Manual channels are created in the AdaptlyPost app. Choose from the list, or specify IDs using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 	},
 	{
 		displayName: 'Content Type',
@@ -121,7 +121,7 @@ export const postProperties: INodeProperties[] = [
 		default: 'TEXT',
 		displayOptions: { show: postBodyFields },
 		description:
-			'Document is LinkedIn only and takes exactly one PDF, PPT, PPTX, DOC or DOCX file in Media URLs. AdaptlyPost refuses a Document post on another platform, with two or more files, or with an image or video, and refuses a document file on any other content type. Google Business Profile takes Text or Image, with one JPEG or PNG image up to 5 MB. Telegram takes Text, Image, Video or Carousel, with up to 10 JPEG, PNG or WebP images (10 MB each) or one MP4 or MOV video up to 50 MB. Tumblr takes Text, Image, Video or Carousel, with up to 30 JPEG or PNG images (10 MB each) or one MP4 video up to 500 MB and 10 minutes; it refuses WebP. WordPress takes Text, Image, Video or Carousel, with up to 20 media items: images up to 20 MB and video up to 500 MB. Reddit takes Text, Image, Video or Carousel (a gallery of 2 to 10 images), with JPEG, PNG, WebP or GIF images up to 20 MB each or one MP4, MOV or WebM video up to 1 GB and 4 seconds to 15 minutes long; Reddit Link adds a link to the post.',
+			'Document is LinkedIn only and takes exactly one PDF, PPT, PPTX, DOC or DOCX file in Media URLs. AdaptlyPost refuses a Document post on another platform, with two or more files, or with an image or video, and refuses a document file on any other content type. Google Business Profile takes Text or Image, with one JPEG or PNG image up to 5 MB. Telegram takes Text, Image, Video or Carousel, with up to 10 JPEG, PNG or WebP images (10 MB each) or one MP4 or MOV video up to 50 MB. Tumblr takes Text, Image, Video or Carousel, with up to 30 JPEG or PNG images (10 MB each) or one MP4 video up to 500 MB and 10 minutes; it refuses WebP. WordPress takes Text, Image, Video or Carousel, with up to 20 media items: images up to 20 MB and video up to 500 MB. Reddit takes Text, Image, Video or Carousel (a gallery of 2 to 10 images), with JPEG, PNG, WebP or GIF images up to 20 MB each or one MP4, MOV or WebM video up to 1 GB and 4 seconds to 15 minutes long; Reddit Link adds a link to the post. Snapchat takes Image or Video, with one JPEG or PNG image up to 100 MB or one MP4 video up to 400 MB and 5 seconds to 5 minutes long; a Spotlight takes only a video.',
 	},
 	{
 		displayName: 'Text',
@@ -131,7 +131,7 @@ export const postProperties: INodeProperties[] = [
 		default: '',
 		displayOptions: { show: postBodyFields },
 		description:
-			"Caption shared across the selected platforms. On LinkedIn, mention a company page with @[Page Name](urn:li:organization:12345), using the page's numeric ID and its name exactly as LinkedIn shows it, or paste the mention from Account > Look Up LinkedIn Company Page. Telegram takes up to 4096 characters, and a caption over 1024 characters goes out as its own message after the media. Tumblr takes up to 32768 characters. WordPress takes up to 100,000 characters and publishes them as the body of a blog post: blank lines start new paragraphs and bare links become clickable. Reddit takes up to 30000 characters.",
+			"Caption shared across the selected platforms. On LinkedIn, mention a company page with @[Page Name](urn:li:organization:12345), using the page's numeric ID and its name exactly as LinkedIn shows it, or paste the mention from Account > Look Up LinkedIn Company Page. Telegram takes up to 4096 characters, and a caption over 1024 characters goes out as its own message after the media. Tumblr takes up to 32768 characters. WordPress takes up to 100,000 characters and publishes them as the body of a blog post: blank lines start new paragraphs and bare links become clickable. Reddit takes up to 30000 characters. Snapchat uses up to 160 characters as the description of a Spotlight, and drops the text of a story.",
 	},
 	{
 		displayName: 'Media URLs',
@@ -823,6 +823,7 @@ export const postProperties: INodeProperties[] = [
 									{ name: 'Mastodon', value: 'MASTODON' },
 									{ name: 'Pinterest', value: 'PINTEREST' },
 									{ name: 'Reddit', value: 'REDDIT' },
+									{ name: 'Snapchat', value: 'SNAPCHAT' },
 									{ name: 'Telegram', value: 'TELEGRAM' },
 									{ name: 'Threads', value: 'THREADS' },
 									{ name: 'TikTok', value: 'TIKTOK' },
@@ -884,6 +885,7 @@ export const postProperties: INodeProperties[] = [
 									{ name: 'Mastodon', value: 'MASTODON' },
 									{ name: 'Pinterest', value: 'PINTEREST' },
 									{ name: 'Reddit', value: 'REDDIT' },
+									{ name: 'Snapchat', value: 'SNAPCHAT' },
 									{ name: 'Telegram', value: 'TELEGRAM' },
 									{ name: 'Threads', value: 'THREADS' },
 									{ name: 'TikTok', value: 'TIKTOK' },
@@ -1009,6 +1011,42 @@ export const postProperties: INodeProperties[] = [
 				default: '',
 				description:
 					"Leave empty to publish immediately. With Save as Draft on, this is the draft's planned date: the post stays a draft, and Publish Draft schedules it for that date. Ignored when Posting Queue schedules the post. Scheduling and publishing both need an Editor or Admin key.",
+			},
+			{
+				displayName: 'Snapchat Post Type',
+				name: 'snapchatPostType',
+				type: 'options',
+				options: [
+					{
+						name: 'Spotlight',
+						value: 'SPOTLIGHT',
+						description:
+							'Posts the video to Spotlight with the post text, up to 160 characters, as its description. Snapchat reviews a Spotlight before it goes live.',
+					},
+					{
+						name: 'Story',
+						value: 'STORY',
+						description: 'Posts a Public Story. A story carries no text.',
+					},
+				],
+				default: 'STORY',
+				description:
+					'A Spotlight takes only a video. On a post without a video it fails the item with SNAPCHAT_SPOTLIGHT_VIDEO_REQUIRED, and running the node again fails the same way, so switch to Story or attach a video. Applied to every selected Snapchat account.',
+			},
+			{
+				displayName: 'Snapchat Story Duration',
+				name: 'snapchatStoryDuration',
+				type: 'options',
+				options: [
+					{ name: 'One Day', value: 'ONE_DAY' },
+					{ name: 'Two Days', value: 'TWO_DAYS' },
+					{ name: 'Three Days', value: 'THREE_DAYS' },
+					{ name: 'One Week', value: 'ONE_WEEK' },
+				],
+				default: 'ONE_DAY',
+				displayOptions: { hide: { snapchatPostType: ['SPOTLIGHT'] } },
+				description:
+					'How long a story stays up. Ignored for a Spotlight. Applied to every selected Snapchat account.',
 			},
 			{
 				displayName: 'Thread Replies',
@@ -1770,6 +1808,7 @@ export const postProperties: INodeProperties[] = [
 					{ name: 'Mastodon', value: 'MASTODON' },
 					{ name: 'Pinterest', value: 'PINTEREST' },
 					{ name: 'Reddit', value: 'REDDIT' },
+					{ name: 'Snapchat', value: 'SNAPCHAT' },
 					{ name: 'Telegram', value: 'TELEGRAM' },
 					{ name: 'Threads', value: 'THREADS' },
 					{ name: 'TikTok', value: 'TIKTOK' },

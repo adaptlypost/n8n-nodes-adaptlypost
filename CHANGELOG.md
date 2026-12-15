@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.36.0
+
+- Inbox > Get Comment takes Include Post Video. Turned on, it sends `includePostVideo=true` and the comment carries `postVideoUrl`, the video file of the commented Instagram or Facebook post. The URL expires, so download the video soon after the step runs. It is null when the post is not a single video or Meta returns no URL, for example because of copyrighted audio. Every comment from the inbox operations and the New Comment trigger also carries `postPublishedAt`, when the commented post went live. Workflows that leave the switch off get the same answer as before plus `postPublishedAt`.
+
 ## 0.35.1
 
 - Search Query on Account > Search Instagram Audio moved into Additional Fields, and Audio Type is now required. The n8n community node review flagged both. A workflow that set Search Query before this release needs it set again under Additional Fields, or the search returns trending audio.

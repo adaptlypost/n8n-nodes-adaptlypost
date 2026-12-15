@@ -1,0 +1,25 @@
+README.md
+  s_8913ad1efe6865::t_d6f423b4554559 121
+nodes/AdaptlyPost/inbox.properties.ts
+  s_8913ad1efe6865::t_ed5e62dc9dd57d 170-178
+nodes/AdaptlyPost/inbox.ts
+  s_8913ad1efe6865::t_04f2038ce9152f 86-92
+test/inbox.test.js
+  s_8913ad1efe6865::t_70420dcf5bbd29 162-170
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e160f5558afcf17a31bc7c8fdd826173a96873c1",
+  "prompts": {},
+  "sessions": {
+    "s_8913ad1efe6865": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "64cf2276-0bc3-4c60-a44a-b2b819e76bf8",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

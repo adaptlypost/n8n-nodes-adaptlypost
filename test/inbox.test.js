@@ -159,6 +159,15 @@ describe('Inbox writes', () => {
 		});
 	}
 
+	it('asks for the post video only when Include Post Video is on', async () => {
+		const off = createContext(inbox('getComment', { commentId: 'c1' }), () => ({}));
+		const on = createContext(inbox('getComment', { commentId: 'c1', includePostVideo: true }), () => ({}));
+		await execute(off);
+		await execute(on);
+		assert.equal(off.calls[0].qs, undefined);
+		assert.deepEqual(on.calls[0].qs, { includePostVideo: true });
+	});
+
 	it('refuses Set Status with more than 100 IDs before calling the API', async () => {
 		const itemIds = Array.from({ length: 101 }, (_, index) => `c${index}`).join('\n');
 		const context = createContext(inbox('setStatus', { channel: 'comments', itemIds, status: 'READ' }), () => ({}));

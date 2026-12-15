@@ -168,6 +168,15 @@ export const inboxProperties: INodeProperties[] = [
 		description: 'The ID from Get Many Comments or from the New Comment trigger event',
 	},
 	{
+		displayName: 'Include Post Video',
+		name: 'includePostVideo',
+		type: 'boolean',
+		default: false,
+		displayOptions: inboxOperations('getComment'),
+		description:
+			'Whether to also return the video file of the commented Instagram or Facebook post as comment.postVideoUrl. The URL expires, so download the video soon after the step runs. It is null when the post is not a single video or Meta returns no URL. The step can take up to 8 seconds longer.',
+	},
+	{
 		displayName: 'Mention ID',
 		name: 'mentionId',
 		type: 'string',

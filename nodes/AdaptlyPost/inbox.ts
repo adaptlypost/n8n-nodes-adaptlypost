@@ -83,7 +83,13 @@ export async function runInbox(
 		case 'refresh':
 			return adaptlyPostApiRequest.call(this, 'POST', '/inbox/refresh', {});
 		case 'getComment':
-			return adaptlyPostApiRequest.call(this, 'GET', comment());
+			return adaptlyPostApiRequest.call(
+				this,
+				'GET',
+				comment(),
+				undefined,
+				this.getNodeParameter('includePostVideo', i, false) === true ? { includePostVideo: true } : undefined,
+			);
 		case 'getConversation':
 			return adaptlyPostApiRequest.call(this, 'GET', conversation());
 		case 'replyToComment':

@@ -957,6 +957,7 @@ export const postProperties: INodeProperties[] = [
 					loadOptionsMethod: 'getRedditFlairs',
 					loadOptionsDependsOn: ['accountIds', 'additionalFields.redditSubreddit'],
 				},
+				displayOptions: { hide: { redditTarget: ['PROFILE'] } },
 				description:
 					'Flair of the chosen subreddit, listed once Reddit Subreddit is set. A subreddit marked "Needs a flair" refuses a post without one. Applied to every selected Reddit account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
@@ -985,8 +986,30 @@ export const postProperties: INodeProperties[] = [
 					loadOptionsMethod: 'getRedditSubreddits',
 					loadOptionsDependsOn: ['accountIds'],
 				},
+				displayOptions: { hide: { redditTarget: ['PROFILE'] } },
 				description:
-					'Subreddit to post to, listed from the Reddit accounts selected in Accounts. In an expression, pass the name without r/, 2 to 21 letters, digits or underscores. Needed with Reddit Title unless the post is a draft, or the item fails with REDDIT_SUBREDDIT_REQUIRED. Applied to every selected Reddit account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					'Subreddit to post to, listed from the Reddit accounts selected in Accounts. In an expression, pass the name without r/, 2 to 21 letters, digits or underscores. To post to your own profile, set Reddit Target to Profile instead of passing u_ and your username. Needed with Reddit Title unless the post is a draft, or the item fails with REDDIT_SUBREDDIT_REQUIRED. Applied to every selected Reddit account. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Reddit Target',
+				name: 'redditTarget',
+				type: 'options',
+				options: [
+					{
+						name: 'Profile',
+						value: 'PROFILE',
+						description:
+							"Posts to the connected account's own profile, u/username. Needs a title and no subreddit or flair.",
+					},
+					{
+						name: 'Subreddit',
+						value: 'SUBREDDIT',
+						description: 'Posts to the subreddit in Reddit Subreddit',
+					},
+				],
+				default: 'SUBREDDIT',
+				description:
+					'Where the Reddit post goes. Whether a profile takes images or video depends on that profile. Applied to every selected Reddit account.',
 			},
 			{
 				displayName: 'Reddit Title',

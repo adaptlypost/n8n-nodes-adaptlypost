@@ -158,6 +158,24 @@ describe('Post > Create on Reddit', () => {
 		}
 	});
 
+	it('posts to the own profile with a title, leaving out a subreddit and flair set before', async () => {
+		const context = createContext({
+			accountIds: ['rd-brand'],
+			additionalFields: {
+				redditTarget: 'PROFILE',
+				redditSubreddit: 'SaaS',
+				redditFlairId: 'flair-launch',
+				redditTitle: 'We shipped a thing',
+			},
+		});
+
+		await execute(context);
+
+		assert.deepEqual(context.body('POST /social-posts').redditConfigs, [
+			{ connectionId: 'rd-brand', target: 'PROFILE', title: 'We shipped a thing' },
+		]);
+	});
+
 	it('leaves redditConfigs out when no Reddit field is set', async () => {
 		const context = createContext({ accountIds: ['rd-brand'] });
 

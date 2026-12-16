@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.37.0
+
+- Create and Validate take Reddit Target under Additional Fields, sent as `redditConfigs[].target` for every selected Reddit account. Subreddit, the default, posts to Reddit Subreddit as before. Profile posts to the connected account's own profile, `u/username`. It needs a title, and Reddit Subreddit and Reddit Flair are hidden and left out. Use it instead of passing `u_` and your username as the subreddit, which Reddit refuses. Whether a profile takes images or video depends on that profile.
+
 ## 0.36.0
 
 - Inbox > Get Comment takes Include Post Video. Turned on, it sends `includePostVideo=true` and the comment carries `postVideoUrl`, the video file of the commented Instagram or Facebook post. The URL expires, so download the video soon after the step runs. It is null when the post is not a single video or Meta returns no URL, for example because of copyrighted audio. Every comment from the inbox operations and the New Comment trigger also carries `postPublishedAt`, when the commented post went live. Workflows that leave the switch off get the same answer as before plus `postPublishedAt`.

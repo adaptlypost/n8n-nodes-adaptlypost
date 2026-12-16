@@ -1,6 +1,6 @@
 {
   "name": "n8n-nodes-adaptlypost",
-  "version": "0.36.0",
+  "version": "0.37.0",
   "description": "n8n community node for AdaptlyPost: schedule and publish social posts, react to publishing results",
   "license": "MIT",
   "packageManager": "pnpm@12.26.0",

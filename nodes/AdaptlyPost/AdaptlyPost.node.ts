@@ -1211,14 +1211,17 @@ async function buildPostBody(
 		}));
 	}
 	if (targets.platforms.includes('REDDIT')) {
-		const subreddit = subredditName(options.redditSubreddit);
+		const target = String(options.redditTarget ?? '').trim();
+		const toProfile = target === 'PROFILE';
+		const subreddit = toProfile ? '' : subredditName(options.redditSubreddit);
 		const title = String(options.redditTitle ?? '').trim();
-		const flairId = String(options.redditFlairId ?? '').trim();
+		const flairId = toProfile ? '' : String(options.redditFlairId ?? '').trim();
 		const link = String(options.redditLink ?? '').trim();
 		const nsfw = options.redditNsfw === true;
-		if (subreddit || title || flairId || link || nsfw) {
+		if (target || subreddit || title || flairId || link || nsfw) {
 			body.redditConfigs = ids('REDDIT').map((connectionId) => ({
 				connectionId,
+				target: target || undefined,
 				subreddit: subreddit || undefined,
 				title: title || undefined,
 				flairId: flairId || undefined,

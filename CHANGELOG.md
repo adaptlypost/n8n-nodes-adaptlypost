@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.38.0
+
+- New Post > Edit Published Post changes the text of a post that is already live, on the platform itself, through PATCH /social-posts/{id}/platforms/{platformId}. It takes the post ID, the Platform Entry ID and, under Fields to Edit, Text, Title or Tags. The edit goes live on the platform right away, and the output is the whole post. Send only the fields listed in the entry's `editableFields`: `TEXT` on YouTube, Facebook Pages text and link posts, LinkedIn, Google Business Profile, Mastodon, Telegram and Pinterest, `TITLE` on YouTube and Pinterest, and `TAGS` on YouTube. Tags go one per line, not comma-separated, or as a list from an expression, up to 20, and replace every stored tag. Other platforms fail with `published_post_edit_unsupported`. AdaptlyPost stores the new text only once the platform accepts it, `platformPostId` stays the same and media never changes. It needs an Editor or Admin key. Get, Get Many and Get Results return `editableFields` on every platform entry, empty until AdaptlyPost has published it.
+
 ## 0.37.0
 
 - Create and Validate take Reddit Target under Additional Fields, sent as `redditConfigs[].target` for every selected Reddit account. Subreddit, the default, posts to Reddit Subreddit as before. Profile posts to the connected account's own profile, `u/username`. It needs a title, and Reddit Subreddit and Reddit Flair are hidden and left out. Use it instead of passing `u_` and your username as the subreddit, which Reddit refuses. Whether a profile takes images or video depends on that profile.

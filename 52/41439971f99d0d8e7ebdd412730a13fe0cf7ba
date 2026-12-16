@@ -1,0 +1,29 @@
+CHANGELOG.md
+  s_609d18f27504f7::t_603d5de118302f 3-6
+README.md
+  s_609d18f27504f7::t_60399b46fc7662 72
+nodes/AdaptlyPost/AdaptlyPost.node.ts
+  s_609d18f27504f7::t_0acefac9e823ef 1214-1216,1218,1221,1224
+nodes/AdaptlyPost/post.properties.ts
+  s_609d18f27504f7::t_a2c5706dd37b69 960,989,991-1012
+package.json
+  s_609d18f27504f7::t_105df674070083 3
+test/createPostReddit.test.js
+  s_609d18f27504f7::t_583ff9df4e5ba8 161-178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "5241439971f99d0d8e7ebdd412730a13fe0cf7ba",
+  "prompts": {},
+  "sessions": {
+    "s_609d18f27504f7": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b4a59d7a-e77e-486e-8654-245d576ee42f",
+        "model": "unknown"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

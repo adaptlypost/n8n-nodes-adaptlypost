@@ -88,6 +88,7 @@ Create answers as soon as AdaptlyPost queues the post, and the post publishes af
 - Still publishing at the timeout: the item fails with the post ID. The post keeps publishing, and Post > Get Results returns the outcome later.
 - With On Error set to Continue, a failed or timed out item is returned with `error`, `status` and `results` and the workflow goes on. With Continue (using error output) it goes to the error output.
 - A draft or a scheduled post returns right away. Use the AdaptlyPost Trigger to react when a scheduled post publishes or fails.
+- In a workspace that requires approval, the post is saved as a draft waiting for an Admin or Editor to approve it in AdaptlyPost, and the output has `awaitingApproval: true`, `isScheduled: false` and `status: "DRAFT"`. Nothing was scheduled or published yet, so don't run the node again for it.
 
 Leave Retry On Fail off when Wait for Result is on. Running the node again creates a second post. Retry the failed accounts of the first one with Post > Retry Failed Platforms. Platforms to Retry narrows the retry to some platforms, one per line, by platform name such as `BLUESKY` or by the entry ID from Get Results.
 
@@ -184,7 +185,7 @@ A token carries the role chosen when it was created, and never does more than th
 | Contributor | Create and edit its own drafts, upload media |
 | Viewer | Read posts and analytics |
 
-Create takes any key but only an Editor or Admin key can publish or schedule; with a Contributor key turn on Save as Draft. Publish Draft and Retry Failed Platforms need an Editor or Admin key. The AdaptlyPost Trigger registers a webhook when the workflow is activated, which needs an Editor or Admin key. When a key lacks a permission the node fails with the server's message, the required permission and the key's role; a new key of the same role or a retry will not change the answer. `GET /me` returns the role and permissions of the key in hand.
+Create takes any key but only an Editor or Admin key can publish or schedule; with a Contributor key turn on Save as Draft. Publish Draft and Retry Failed Platforms need an Editor or Admin key. In a workspace that requires approval, Create and Publish Draft save the post as a draft waiting for an Admin or Editor to approve it instead of scheduling or publishing it, which any key that can save drafts may do, and the output has `awaitingApproval: true` and `isScheduled: false`. Approving schedules the post for its Scheduled At, or publishes it at once when it has none. Approval happens in the AdaptlyPost app. The AdaptlyPost Trigger registers a webhook when the workflow is activated, which needs an Editor or Admin key. When a key lacks a permission the node fails with the server's message, the required permission and the key's role; a new key of the same role or a retry will not change the answer. `GET /me` returns the role and permissions of the key in hand.
 
 ## Compatibility
 

@@ -4,7 +4,7 @@ import { DEFAULT_WAIT_TIMEOUT_SECONDS } from './postResults';
 
 const onlyPosts = { resource: ['post'] };
 const postBodyFields = { resource: ['post'], operation: ['create', 'validate'] };
-const withPostId = { resource: ['post'], operation: ['delete', 'get', 'getResults', 'markPosted', 'publishDraft', 'retry', 'unschedule'] };
+const withPostId = { resource: ['post'], operation: ['delete', 'editPublished', 'get', 'getResults', 'markPosted', 'publishDraft', 'retry', 'unschedule'] };
 
 export const postProperties: INodeProperties[] = [
 	{
@@ -27,6 +27,13 @@ export const postProperties: INodeProperties[] = [
 				action: 'Delete a post',
 				description:
 					'Delete a draft or scheduled post. A Contributor key can only delete its own drafts.',
+			},
+			{
+				name: 'Edit Published Post',
+				value: 'editPublished',
+				action: 'Edit the text of a published post',
+				description:
+					"Change the text, title or tags of one platform entry that is already live. The edit goes live on the platform right away. Send only fields listed in the entry's editableFields. Needs an Editor or Admin key.",
 			},
 			{
 				name: 'Get',
@@ -1685,6 +1692,53 @@ export const postProperties: INodeProperties[] = [
 				displayOptions: { show: { frequency: ['WEEKLY'] } },
 				description:
 					'Days of the week to post on. The weekday of Scheduled At is always included.',
+			},
+		],
+	},
+	{
+		displayName: 'Platform Entry ID',
+		name: 'platformId',
+		type: 'string',
+		required: true,
+		default: '',
+		displayOptions: { show: { resource: ['post'], operation: ['editPublished'] } },
+		description:
+			"The entry ID of the published post, from platforms of Get or platformId of Get Results. The entry's editableFields lists what can change: TEXT, TITLE and TAGS. It is empty until AdaptlyPost has published the entry, and always empty on platforms whose API cannot edit a published post.",
+	},
+	{
+		displayName: 'Fields to Edit',
+		name: 'editFields',
+		type: 'collection',
+		placeholder: 'Add Field',
+		default: {},
+		displayOptions: { show: { resource: ['post'], operation: ['editPublished'] } },
+		description:
+			"Add at least one. Add only fields listed in the entry's editableFields; any other fails the item with published_post_field_unsupported. The new text replaces what the public sees on the platform right away.",
+		options: [
+			{
+				displayName: 'Tags',
+				name: 'tags',
+				type: 'string',
+				typeOptions: { rows: 3 },
+				default: '',
+				description:
+					'The new YouTube tags, one tag per line, up to 20. Not comma-separated: a comma stays part of the tag. An expression can also pass a list. They replace every stored tag. YouTube only.',
+			},
+			{
+				displayName: 'Text',
+				name: 'text',
+				type: 'string',
+				typeOptions: { rows: 4 },
+				default: '',
+				description:
+					"The new caption, message or description. It must fit the platform's own length limit, the same one publishing checks.",
+			},
+			{
+				displayName: 'Title',
+				name: 'title',
+				type: 'string',
+				default: '',
+				description: 'The new title, 1 to 100 characters. YouTube and Pinterest only.',
 			},
 		],
 	},

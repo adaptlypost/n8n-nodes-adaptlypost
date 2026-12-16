@@ -510,6 +510,24 @@ async function runOperation(
 				postUrl ? { postUrl } : {},
 			);
 		}
+		case 'editPublished': {
+			const postId = this.getNodeParameter('postId', i) as string;
+			const platformId = this.getNodeParameter('platformId', i) as string;
+			const fields = this.getNodeParameter('editFields', i, {}) as IDataObject;
+			const tags = (Array.isArray(fields.tags) ? fields.tags.map(String) : asLines(fields.tags))
+				.map((tag) => tag.trim())
+				.filter(Boolean);
+			return adaptlyPostApiRequest.call(
+				this,
+				'PATCH',
+				`/social-posts/${encodeURIComponent(postId)}/platforms/${encodeURIComponent(platformId)}`,
+				{
+					text: fields.text || undefined,
+					title: fields.title || undefined,
+					tags: tags.length ? tags : undefined,
+				},
+			);
+		}
 		case 'retry': {
 			const platformIds = asLines(this.getNodeParameter('retryPlatformIds', i, '')).filter(Boolean);
 			return adaptlyPostApiRequest.call(

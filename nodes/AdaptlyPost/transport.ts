@@ -160,6 +160,27 @@ export function describeApiError(body: ApiErrorBody): string {
 			return 'The entry is not waiting to be posted by hand, for example because it is already marked as posted. Nothing to do.';
 		case 'manual_post_url_refused':
 			return 'Post URL must be a public http or https link to the live post, or empty.';
+		case 'published_post_not_found':
+			return 'The post has no platform entry with this ID. Check the Post ID and the Platform Entry ID from Get Results.';
+		case 'published_post_not_published':
+			return 'The entry is not published by AdaptlyPost, so there is nothing live to edit.';
+		case 'published_post_edit_unsupported':
+			return "The platform's API cannot edit this published post. Retrying will not help.";
+		case 'published_post_field_unsupported':
+			return "Remove the fields that are not in the entry's editableFields and run the node again.";
+		case 'published_post_edit_empty':
+			return 'Add at least one field under Fields to Edit.';
+		case 'published_post_account_disconnected':
+		case 'published_post_edit_reconnect_required':
+			return 'Reconnect the account in AdaptlyPost, then run the node again.';
+		case 'published_post_gone':
+			return 'The post no longer exists on the platform. Nothing to edit.';
+		case 'published_post_edit_rate_limited':
+			return "The platform's rate limit or quota is used up. Try again later.";
+		case 'published_post_edit_refused':
+			return 'The platform refused the new text. Fix it and run the node again.';
+		case 'published_post_edit_unavailable':
+			return 'The platform did not answer, and it may still have applied the edit. Read the post with Get before running the node again.';
 		case 'workspace_connection_limit_reached':
 			return 'The target workspace has used its connection limit. Free a connection there and run the node again.';
 		case 'subscription_required':

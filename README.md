@@ -14,7 +14,7 @@ Follow the [installation guide](https://docs.n8n.io/integrations/community-nodes
 
 | Resource | Operations |
 | --- | --- |
-| Post | Create, Validate, Get, Get Many, Get Results, Mark as Posted, Publish Draft, Retry Failed Platforms, Unschedule, Delete |
+| Post | Create, Validate, Get, Get Many, Get Results, Edit Published Post, Mark as Posted, Publish Draft, Retry Failed Platforms, Unschedule, Delete |
 | Account | Check, Get Many, Get Pinterest Boards, Get WordPress Categories, Look Up LinkedIn Company Page, Move, Move Preview, Remove, Search Instagram Audio |
 | Analytics | Get Overview, Get Timeseries, Get Platform Breakdown, Get Post Analytics |
 | Inbox | Get Summary, Refresh, Get Many Comments, Get Comment, Reply to Comment, Hide Comment, Unhide Comment, Like Comment, Unlike Comment, Delete Comment, Get Many Mentions, Reply to Mention, Get Many Conversations, Get Conversation, Send Message, Get Many Reviews, Reply to Review, Delete Review Reply, Set Status |
@@ -90,6 +90,20 @@ Create answers as soon as AdaptlyPost queues the post, and the post publishes af
 - A draft or a scheduled post returns right away. Use the AdaptlyPost Trigger to react when a scheduled post publishes or fails.
 
 Leave Retry On Fail off when Wait for Result is on. Running the node again creates a second post. Retry the failed accounts of the first one with Post > Retry Failed Platforms. Platforms to Retry narrows the retry to some platforms, one per line, by platform name such as `BLUESKY` or by the entry ID from Get Results.
+
+Post > Edit Published Post changes the text of a post that is already live, on the platform itself. It takes the post ID, the entry ID (`id` in the post's `platforms`, or `platformId` from Get Results) and, under Fields to Edit, any of Text, Title and Tags, sent as `PATCH /social-posts/{id}/platforms/{platformId}`. The edit goes live on the platform right away. Send only the fields listed in the entry's `editableFields`, which Get, Get Many and Get Results return on every entry: `TEXT` (caption, message or description), `TITLE` (YouTube and Pinterest, 1 to 100 characters) and `TAGS` (YouTube, up to 20). Put tags one per line, not comma-separated, or pass a list from an expression. They replace every stored tag. `editableFields` is empty until AdaptlyPost has published the entry, and always empty on platforms whose API cannot edit a published post.
+
+| Platform | Editable fields |
+| --- | --- |
+| YouTube | Text (description), title, tags |
+| Facebook Pages | Text, on text and link posts only (not photo, video, reel or story posts) |
+| LinkedIn | Text |
+| Google Business Profile | Text |
+| Mastodon | Text |
+| Telegram | Text (message text, or the caption of a media message) |
+| Pinterest | Text (description), title |
+
+Instagram, Threads, TikTok, Snapchat, X, Bluesky, Reddit, Tumblr, WordPress and manual channels fail with `published_post_edit_unsupported`. The platform is asked first, and AdaptlyPost stores the new text only once the platform accepts it, so a refusal leaves the stored post unchanged. `platformPostId` stays the same, so analytics, the inbox and comments keep their link. Media never changes. A YouTube edit spends 51 units of the channel's API quota. The output is the whole post, as Get returns it. It needs an Editor or Admin key, and a key that did not create the post also needs `posts.others`. A field outside `editableFields` fails with `published_post_field_unsupported`, a refusal by the platform with `published_post_edit_refused`, and a used-up rate limit or quota with `published_post_edit_rate_limited`. When the platform does not answer, the item fails with `published_post_edit_unavailable` and the platform may still have applied the edit, so read the post before running the node again.
 
 Validate takes the same fields as Create and creates nothing. It sends the post to `POST /social-posts/validate`, which runs every check Create runs, plus the ones that usually fail only at publish time: TikTok creator limits and video length, the YouTube upload quota, expired Instagram and Threads tokens, Mastodon attachment limits, Pinterest boards and X credits. Media URLs are copied into AdaptlyPost storage first, as Create does, so the server can inspect them. The output is the report:
 

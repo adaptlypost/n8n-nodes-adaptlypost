@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.40.0
+
+- The README now says what Create Post, Publish Draft and Bulk Schedule return in a workspace that requires approval: the post is saved as a draft for an Admin or Editor to approve in AdaptlyPost, with `awaitingApproval: true` and `isScheduled: false`, and Wait for Result returns at once with the post still a `DRAFT`. Nothing in the node changed.
+
 ## 0.39.0
 
 - New Account > Search LinkedIn Followers finds people who follow a LinkedIn company page, through GET /social-accounts/{id}/linkedin-followers. Pick the page under LinkedIn Company Page and type part of a follower's name (at least 3 letters, no digits) or paste a LinkedIn profile URL. Each person comes out as one item with `mention`, the `@[Full Name](urn:li:person:<id>)` text to put in a LinkedIn caption, which LinkedIn shows as a tag of that person. A profile URL lookup gets no name back, so `mention` is empty there and you write the full name exactly as the profile shows it. Only company pages can search: a personal profile fails with 404, and a page connected before follower search must be reconnected once. The caption help now covers person mentions next to company page mentions.

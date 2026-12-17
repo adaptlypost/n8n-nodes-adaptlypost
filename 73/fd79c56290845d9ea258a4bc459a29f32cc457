@@ -1,0 +1,25 @@
+README.md
+  s_8866e2aad74f01::t_c5aff8f2508ecc 125
+nodes/AdaptlyPost/AdaptlyPost.node.ts
+  s_8866e2aad74f01::t_b2ac8395032830 215
+nodes/AdaptlyPost/accounts.ts
+  s_8866e2aad74f01::t_da2f860ae0d0f3 56,281-284
+test/linkedinFollowers.test.js
+  s_8866e2aad74f01::t_170dea7f163ef7 119-162
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "73fd79c56290845d9ea258a4bc459a29f32cc457",
+  "prompts": {},
+  "sessions": {
+    "s_8866e2aad74f01": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cf6e946a-0622-4566-b5e1-bb2803ec3581",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

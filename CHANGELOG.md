@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.41.0
+
+- LinkedIn Company Page in Account > Search LinkedIn Followers now lists only LinkedIn company pages. It reads `supportsLinkedInFollowerSearch` from GET /social-accounts and leaves out personal profiles, which can't search followers. An ID passed by expression still has to belong to a company page.
+
 ## 0.40.0
 
 - The README now says what Create Post, Publish Draft and Bulk Schedule return in a workspace that requires approval: the post is saved as a draft for an Admin or Editor to approve in AdaptlyPost, with `awaitingApproval: true` and `isScheduled: false`, and Wait for Result returns at once with the post still a `DRAFT`. Nothing in the node changed.

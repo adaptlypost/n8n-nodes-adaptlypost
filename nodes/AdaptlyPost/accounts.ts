@@ -272,6 +272,24 @@ export interface WordPressCategory {
 export const wordpressCategoryChoice = (siteId: string, categoryId: number): string =>
 	`${siteId}:${categoryId}`;
 
+export async function getLinkedInAccounts(
+	this: ILoadOptionsFunctions,
+): Promise<INodePropertyOptions[]> {
+	const { accounts } = await adaptlyPostApiRequest.call(this, 'GET', '/social-accounts');
+	return (accounts as SocialAccount[])
+		.filter((account) => account.platform === 'LINKEDIN')
+		.sort((a, b) => disconnectedLast(a) - disconnectedLast(b))
+		.map((account) =>
+			account.status === 'unauthorized'
+				? {
+						name: `${account.displayName} - Disconnected`,
+						value: account.id,
+						description: 'Reconnect this page in AdaptlyPost before searching its followers',
+					}
+				: { name: account.displayName, value: account.id },
+		);
+}
+
 export async function getWordPressAccounts(
 	this: ILoadOptionsFunctions,
 ): Promise<INodePropertyOptions[]> {

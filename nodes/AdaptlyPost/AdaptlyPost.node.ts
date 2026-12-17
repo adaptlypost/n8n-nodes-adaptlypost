@@ -12,6 +12,7 @@ import {
 	connectionField,
 	getAccounts,
 	getInstagramAccounts,
+	getLinkedInAccounts,
 	getPinterestAccounts,
 	getPinterestBoards,
 	getPublishManuallyAccounts,
@@ -148,6 +149,13 @@ export class AdaptlyPost implements INodeType {
 						description:
 							'Find music or original sounds to add to an Instagram Reel. Returns only audio Meta has cleared for publishing from other apps, which can differ from what the Instagram app shows.',
 					},
+					{
+						name: 'Search LinkedIn Followers',
+						value: 'searchLinkedInFollowers',
+						action: 'Search linkedin followers',
+						description:
+							'Search the people who follow a LinkedIn company page, by name or profile URL. Returns the mention to paste as is into a LinkedIn post text from that page to tag the person.',
+					},
 				],
 				default: 'getAll',
 			},
@@ -194,6 +202,28 @@ export class AdaptlyPost implements INodeType {
 				displayOptions: { show: { resource: ['account'], operation: ['lookUpLinkedInCompanyPage'] } },
 				description:
 					'The page URL, its vanity name (acme) or @acme, up to 300 characters. LinkedIn matches the exact vanity name only, so part of a name or a name with spaces finds nothing.',
+			},
+			{
+				displayName: 'LinkedIn Company Page Name or ID',
+				name: 'linkedinAccountId',
+				type: 'options',
+				required: true,
+				default: '',
+				typeOptions: { loadOptionsMethod: 'getLinkedInAccounts' },
+				displayOptions: { show: { resource: ['account'], operation: ['searchLinkedInFollowers'] } },
+				description:
+					'LinkedIn company page whose followers to search. A personal profile fails with 404. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+			},
+			{
+				displayName: 'Follower',
+				name: 'followerQuery',
+				type: 'string',
+				required: true,
+				default: '',
+				placeholder: 'Bry Bernabe',
+				displayOptions: { show: { resource: ['account'], operation: ['searchLinkedInFollowers'] } },
+				description:
+					'Part of the name (at least 3 characters, no digits, at most one space, and at least 6 characters with a dot or a space) or a profile URL such as https://www.linkedin.com/in/handle/, up to 300 characters',
 			},
 			{
 				displayName: 'Account Name or ID',
@@ -260,6 +290,7 @@ export class AdaptlyPost implements INodeType {
 			getAccounts,
 			getInstagramAccounts,
 			getLabels,
+			getLinkedInAccounts,
 			getPinterestAccounts,
 			getPinterestBoards,
 			getPostingQueues,
@@ -383,6 +414,17 @@ async function runOperation(
 				{ query: this.getNodeParameter('query', i) },
 			);
 			return organization ? [organization as IDataObject] : [];
+		}
+		if (operation === 'searchLinkedInFollowers') {
+			const accountId = this.getNodeParameter('linkedinAccountId', i) as string;
+			const { followers } = await adaptlyPostApiRequest.call(
+				this,
+				'GET',
+				`/social-accounts/${encodeURIComponent(accountId)}/linkedin-followers`,
+				undefined,
+				{ query: this.getNodeParameter('followerQuery', i) },
+			);
+			return followers as IDataObject[];
 		}
 		if (operation === 'check') {
 			const accountId = this.getNodeParameter('accountId', i) as string;

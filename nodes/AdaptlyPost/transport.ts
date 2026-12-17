@@ -146,6 +146,14 @@ export function describeApiError(body: ApiErrorBody): string {
 			return 'Use a LinkedIn company page URL such as https://www.linkedin.com/company/acme/, its vanity name (acme) or @acme.';
 		case 'linkedin_organization_lookup_unavailable':
 			return 'No LinkedIn account of the workspace could run the lookup. Connect or reconnect one in AdaptlyPost, ideally a company page the workspace administers.';
+		case 'linkedin_follower_query_invalid':
+			return 'Use part of a name (at least 3 characters, no digits, at most one space, and at least 6 characters with a dot or a space) or a profile URL such as https://www.linkedin.com/in/handle/.';
+		case 'linkedin_follower_mentions_reconnect_required':
+			return 'The page was connected before AdaptlyPost asked LinkedIn for follower access. Reconnect the page once in AdaptlyPost, then run the node again.';
+		case 'linkedin_follower_search_forbidden':
+			return 'LinkedIn refused the search, usually because the member who connected the page is no longer one of its admins. Reconnect the page in AdaptlyPost as an admin.';
+		case 'linkedin_follower_search_unavailable':
+			return 'LinkedIn failed to answer. Try again later.';
 		case 'posting_queue_not_found':
 			return 'No posting queue with this ID in the workspace. Pick one from the Posting Queue list.';
 		case 'posting_queue_has_no_slots':

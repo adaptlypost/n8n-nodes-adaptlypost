@@ -116,6 +116,50 @@ describe('Account > Search LinkedIn Followers', () => {
 		assert.match(describeApiError(refusal), /Reconnect the page once/);
 	});
 
+	it('lists only LinkedIn company pages, disconnected ones last', async () => {
+		const accounts = [
+			{
+				id: 'li-gone',
+				platform: 'LINKEDIN',
+				displayName: 'Old Page',
+				status: 'unauthorized',
+				supportsLinkedInFollowerSearch: true,
+			},
+			{
+				id: 'li-page',
+				platform: 'LINKEDIN',
+				displayName: 'Acme Inc',
+				status: 'active',
+				supportsLinkedInFollowerSearch: true,
+			},
+			{
+				id: 'li-me',
+				platform: 'LINKEDIN',
+				displayName: 'Jane Doe',
+				status: 'active',
+				supportsLinkedInFollowerSearch: false,
+			},
+			{ id: 'li-old-api', platform: 'LINKEDIN', displayName: 'Legacy', status: 'active' },
+			{ id: 'ig-1', platform: 'INSTAGRAM', displayName: 'acme', status: 'active' },
+		];
+		const context = createContext('Bry', () => ({ accounts }));
+
+		const options = await new AdaptlyPost().methods.loadOptions.getLinkedInAccounts.call(context);
+
+		assert.deepEqual(
+			context.calls.map((call) => call.request),
+			['GET /social-accounts'],
+		);
+		assert.deepEqual(options, [
+			{ name: 'Acme Inc', value: 'li-page' },
+			{
+				name: 'Old Page - Disconnected',
+				value: 'li-gone',
+				description: 'Reconnect this page in AdaptlyPost before searching its followers',
+			},
+		]);
+	});
+
 	it('explains a query LinkedIn would refuse', () => {
 		assert.match(
 			describeApiError({

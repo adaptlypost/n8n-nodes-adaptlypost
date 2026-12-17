@@ -53,6 +53,7 @@ export interface SocialAccount {
 	unauthorizedReason?: string;
 	pageId?: string;
 	supportsInstagramAudio?: boolean;
+	supportsLinkedInFollowerSearch?: boolean;
 }
 
 const CONNECTION_ID_FIELD: Record<Exclude<Platform, 'FACEBOOK'>, string> = {
@@ -277,7 +278,10 @@ export async function getLinkedInAccounts(
 ): Promise<INodePropertyOptions[]> {
 	const { accounts } = await adaptlyPostApiRequest.call(this, 'GET', '/social-accounts');
 	return (accounts as SocialAccount[])
-		.filter((account) => account.platform === 'LINKEDIN')
+		.filter(
+			(account) =>
+				account.platform === 'LINKEDIN' && account.supportsLinkedInFollowerSearch === true,
+		)
 		.sort((a, b) => disconnectedLast(a) - disconnectedLast(b))
 		.map((account) =>
 			account.status === 'unauthorized'

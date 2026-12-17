@@ -212,7 +212,7 @@ export class AdaptlyPost implements INodeType {
 				typeOptions: { loadOptionsMethod: 'getLinkedInAccounts' },
 				displayOptions: { show: { resource: ['account'], operation: ['searchLinkedInFollowers'] } },
 				description:
-					'LinkedIn company page whose followers to search. A personal profile fails with 404. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
+					'LinkedIn company page whose followers to search. The list shows company pages only, and an ID set by expression must be a company page too. Choose from the list, or specify an ID using an <a href="https://docs.n8n.io/code/expressions/">expression</a>.',
 			},
 			{
 				displayName: 'Follower',

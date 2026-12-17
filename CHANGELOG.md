@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.39.0
+
+- New Account > Search LinkedIn Followers finds people who follow a LinkedIn company page, through GET /social-accounts/{id}/linkedin-followers. Pick the page under LinkedIn Company Page and type part of a follower's name (at least 3 letters, no digits) or paste a LinkedIn profile URL. Each person comes out as one item with `mention`, the `@[Full Name](urn:li:person:<id>)` text to put in a LinkedIn caption, which LinkedIn shows as a tag of that person. A profile URL lookup gets no name back, so `mention` is empty there and you write the full name exactly as the profile shows it. Only company pages can search: a personal profile fails with 404, and a page connected before follower search must be reconnected once. The caption help now covers person mentions next to company page mentions.
+
 ## 0.38.0
 
 - New Post > Edit Published Post changes the text of a post that is already live, on the platform itself, through PATCH /social-posts/{id}/platforms/{platformId}. It takes the post ID, the Platform Entry ID and, under Fields to Edit, Text, Title or Tags. The edit goes live on the platform right away, and the output is the whole post. Send only the fields listed in the entry's `editableFields`: `TEXT` on YouTube, Facebook Pages text and link posts, LinkedIn, Google Business Profile, Mastodon, Telegram and Pinterest, `TITLE` on YouTube and Pinterest, and `TAGS` on YouTube. Tags go one per line, not comma-separated, or as a list from an expression, up to 20, and replace every stored tag. Other platforms fail with `published_post_edit_unsupported`. AdaptlyPost stores the new text only once the platform accepts it, `platformPostId` stays the same and media never changes. It needs an Editor or Admin key. Get, Get Many and Get Results return `editableFields` on every platform entry, empty until AdaptlyPost has published it.

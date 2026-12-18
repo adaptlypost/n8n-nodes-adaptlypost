@@ -1,0 +1,23 @@
+CHANGELOG.md
+  s_0a5295bc18ccfb::t_a321b0bbc45ee0 3-6
+nodes/AdaptlyPost/analytics.properties.ts
+  s_0a5295bc18ccfb::t_78d743fa3d5b0d 114
+package.json
+  s_0a5295bc18ccfb::t_70ad86779ea4dd 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0aa1a30bc6739773d25680d62940b018928dd5bd",
+  "prompts": {},
+  "sessions": {
+    "s_0a5295bc18ccfb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8f054121-e1f1-447a-9eac-c0761b6f9f6e",
+        "model": "unknown"
+      },
+      "human_author": "Taras Shynkarenko <contact@tarasshynkarenko.com>"
+    }
+  }
+}

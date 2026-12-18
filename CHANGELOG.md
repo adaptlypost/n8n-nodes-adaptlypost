@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.42.0
+
+- Sort By on Analytics > Get Post Analytics takes Outbound Clicks, the clicks from a Pinterest pin to its link. Every post comes back with `metrics.outboundClicks`. `metrics.clicks` already includes those clicks, so pin clicks are `clicks` minus `outboundClicks`. It is null on other platforms and when Pinterest did not report it.
+
 ## 0.41.0
 
 - LinkedIn Company Page in Account > Search LinkedIn Followers now lists only LinkedIn company pages. It reads `supportsLinkedInFollowerSearch` from GET /social-accounts and leaves out personal profiles, which can't search followers. An ID passed by expression still has to belong to a company page.

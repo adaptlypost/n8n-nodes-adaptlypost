@@ -111,6 +111,7 @@ export const analyticsProperties: INodeProperties[] = [
 			{ name: 'Engagement Rate', value: 'ENGAGEMENT_RATE' },
 			{ name: 'Impressions', value: 'IMPRESSIONS' },
 			{ name: 'Likes', value: 'LIKES' },
+			{ name: 'Outbound Clicks', value: 'OUTBOUND_CLICKS' },
 			{ name: 'Published At', value: 'PUBLISHED_AT' },
 			{ name: 'Saves', value: 'SAVES' },
 			{ name: 'Shares', value: 'SHARES' },
